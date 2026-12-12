@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>amkssalearn</title>
+<style>
+:root{--bg:#f5f7fb;--card:#fff;--ink:#1d2433;--mut:#667085;--pri:#2f6fed;--pri2:#e8f0ff;--ok:#1a9e5c;--okbg:#e6f6ee;--bad:#d64545;--badbg:#fdeaea;--line:#e3e8f0}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7}
+header{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.bar{max-width:980px;margin:auto;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-weight:700;color:var(--pri);font-size:20px}
+nav{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+nav button,.ghost{background:none;border:1px solid transparent;padding:6px 12px;border-radius:8px;cursor:pointer;font:inherit;color:var(--ink)}
+nav button.active{background:var(--pri2);color:var(--pri);font-weight:600}
+nav button:hover,.ghost:hover{background:var(--pri2)}
+main{max-width:980px;margin:20px auto;padding:0 16px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:14px}
+.narrow{max-width:460px;margin:40px auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+h2{margin:0 0 8px;font-size:22px}h3{margin:0 0 6px;font-size:18px}
+.mut{color:var(--mut)}.small{font-size:13px}
+.chip{display:inline-block;background:var(--pri2);color:var(--pri);border-radius:20px;padding:1px 10px;font-size:13px;margin-left:6px}
+.chip.gray{background:#eef0f4;color:var(--mut)}
+label{display:block;margin:10px 0;font-weight:600;font-size:14px}
+input,select,textarea{display:block;width:100%;margin-top:4px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff}
+textarea{min-height:120px;resize:vertical}
+.btn{background:var(--pri);color:#fff;border:0;border-radius:8px;padding:9px 18px;font:inherit;cursor:pointer;font-weight:600}
+.btn:hover{filter:brightness(.95)}.btn:disabled{opacity:.6;cursor:wait}
+.btn.sec{background:var(--pri2);color:var(--pri)}.btn.danger{background:var(--badbg);color:var(--bad)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tabs{display:flex;gap:6px;margin:10px 0}
+.tabs button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 14px;cursor:pointer;font:inherit}
+.tabs button.active{background:var(--pri);color:#fff;border-color:var(--pri)}
+.content p{margin:0 0 10px;white-space:pre-wrap}
+.q{border-top:1px solid var(--line);padding:12px 0}
+.opt{display:flex;gap:8px;align-items:center;padding:4px 8px;border-radius:8px;margin:2px 0}
+.opt input{width:auto;margin:0}
+.opt.right{background:var(--okbg)}.opt.wrong{background:var(--badbg)}
+.note{background:var(--pri2);border-radius:10px;padding:10px 14px;margin:10px 0}
+.chat{display:flex;flex-direction:column;gap:8px;min-height:220px;max-height:55vh;overflow:auto;padding:4px}
+.msg{max-width:85%;padding:9px 13px;border-radius:12px;white-space:pre-wrap}
+.msg.u{background:var(--pri);color:#fff;align-self:flex-start}
+.msg.a{background:#eef0f4;align-self:flex-end}
+.bar-out{background:#eef0f4;border-radius:8px;height:12px;overflow:hidden}.bar-in{background:var(--pri);height:100%}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:right;padding:7px 8px;border-bottom:1px solid var(--line)}
+.low{color:var(--bad);font-weight:600}
+.qi{border:1px dashed var(--line);border-radius:10px;padding:10px;margin:8px 0}
+.qi input{margin-bottom:6px}
+</style>
+</head>
+<body>
+<header><div class="bar" id="bar"></div></header>
+<main id="app"></main>
+<noscript>يحتاج التطبيق إلى تفعيل JavaScript.</noscript>
+<script>
+/* ===== تخزين وأدوات ===== */
+const L={
+  get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v===null||v===undefined?d:v}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){alert('تعذّر الحفظ في هذا المتصفح (الذاكرة ممتلئة أو التخزين معطّل). صدّر بياناتك قبل إغلاق الصفحة.');return false}},
+  del(k){try{localStorage.removeItem(k)}catch(e){}}
+};
+const $=(s,el=document)=>el.querySelector(s);
+const $$=(s,el=document)=>[...el.querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+
+/* المستويات: دورة + مستوى دراسي */
+const CYCLES={'الابتدائي':['الأولى','الثانية','الثالثة','الرابعة','الخامسة','السادسة'],'الإعدادي':['الأولى','الثانية','الثالثة'],'الثانوي':['الجذع المشترك','الأولى باك','الثانية باك']};
+const gKey=(c,g)=>c+'|'+g;
+const gLabel=k=>{const p=String(k||'').split('|');return p.length===2?(p[0]+' - '+p[1]):(k||'')};
+const gCycle=k=>String(k||'').split('|')[0]||'';
+function gradeOptions(sel){
+  let h='';
+  for(const c in CYCLES){
+    h+='<optgroup label="'+esc(c)+'">'+CYCLES[c].map(g=>{const k=gKey(c,g);return '<option value="'+esc(k)+'"'+(k===sel?' selected':'')+'>'+esc(g)+'</option>'}).join('')+'</optgroup>';
+  }
+  return h;
+}
+const defaultGrade=gKey('الابتدائي','الثانية');
+
+const SUBJECTS=['الرياضيات','العربية','الفرنسية','العلوم','التاريخ والجغرافيا','الإنجليزية'];
+const VERS={support:'مبسّط (دعم)',normal:'عادي',advanced:'معمّق (إثراء)'};
+const SYSTEM='أنت مساعد تعليمي للتلاميذ داخل تطبيق amkssalearn. اشرح بلغة بسيطة تناسب مستوى التلميذ، وبأكثر من طريقة عند الحاجة. في التمارين والتقييمات لا تعطِ الحل الجاهز؛ وجّه التلميذ بأسئلة وتلميحات. التزم بالموضوعات التعليمية فقط وبما يناسب سنّ التلميذ، ونبّه إلى أن إجاباتك قد تحتوي أخطاء وأن الأستاذ هو المرجع.';
+
+/* ===== بيانات ===== */
+function seed(){
+  return [
+   {id:'s1',title:'مقارنة الكسور',subject:'الرياضيات',grade:gKey('الإعدادي','الأولى'),author:'seed',authorName:'أستاذ تجريبي',published:true,created:Date.now(),
+    objective:'مقارنة كسرين بتوحيد المقامين',notes:'لمقارنة كسرين مختلفي المقام نوجد مقاماً مشتركاً ثم نحوّل الكسرين إليه. بعد التوحيد نقارن البسطين: الكسر الأكبر بسطاً هو الأكبر. مثال: 2/3 و3/4 تصبحان 8/12 و9/12، إذن 3/4 أكبر.',
+    versions:{
+     support:'الفكرة الأساسية: لمقارنة كسرين نجعل المقامين متساويين.\n\nخطوة بخطوة:\n1. اكتب الكسرين.\n2. أوجد مقاماً مشتركاً.\n3. حوّل كل كسر إلى المقام المشترك.\n4. قارن البسطين: الأكبر بسطاً هو الأكبر.\n\nتذكّر: نقارن البسطين بعد توحيد المقام.',
+     normal:'هدف الدرس: مقارنة كسرين بتوحيد المقامين\n\nلمقارنة كسرين مختلفي المقام نوجد مقاماً مشتركاً ثم نحوّل الكسرين إليه. بعد التوحيد نقارن البسطين: الكسر الأكبر بسطاً هو الأكبر. مثال: 2/3 و3/4 تصبحان 8/12 و9/12، إذن 3/4 أكبر.',
+     advanced:'هدف الدرس: مقارنة كسرين بتوحيد المقامين\n\nلمقارنة كسرين مختلفي المقام نوجد مقاماً مشتركاً ثم نحوّل الكسرين إليه. بعد التوحيد نقارن البسطين.\n\nتحدٍّ للتعمّق:\n- هل توجد طريقة لمقارنة كسرين دون توحيد المقام؟ جرّب الضرب التبادلي.\n- رتّب 5/6 و7/9 و11/12 تصاعدياً وبرّر.'},
+    quiz:[
+     {q:'أي الكسرين أكبر: 2/3 أم 3/4؟',o:['2/3','3/4','متساويان'],a:1},
+     {q:'ما المقام المشترك الأصغر للكسرين 1/4 و1/6؟',o:['10','12','24'],a:1}
+    ]},
+   {id:'s2',title:'دورة الماء في الطبيعة',subject:'العلوم',grade:gKey('الابتدائي','السادسة'),author:'seed',authorName:'أستاذ تجريبي',published:true,created:Date.now(),
+    objective:'التعرّف على مراحل دورة الماء',notes:'تسخّن الشمس مياه البحار فتتبخّر، ثم يتكاثف البخار في الأعلى مكوّناً الغيوم، وتسقط الأمطار فيعود الماء إلى الأنهار والبحار وتبدأ الدورة من جديد.',
+    versions:{
+     support:'الفكرة الأساسية: الماء يدور في الطبيعة ولا يختفي.\n\nخطوة بخطوة:\n1. الشمس تسخّن الماء فيتبخّر.\n2. البخار يصعد ويبرد فيصير غيوماً.\n3. الغيوم تُمطر.\n4. المطر يعود إلى الأنهار والبحار.\n\nتذكّر: تبخّر ثم تكاثف ثم أمطار.',
+     normal:'هدف الدرس: التعرّف على مراحل دورة الماء\n\nتسخّن الشمس مياه البحار فتتبخّر، ثم يتكاثف البخار في الأعلى مكوّناً الغيوم، وتسقط الأمطار فيعود الماء إلى الأنهار والبحار وتبدأ الدورة من جديد.',
+     advanced:'هدف الدرس: التعرّف على مراحل دورة الماء\n\nتتبخّر المياه بفعل حرارة الشمس ثم تتكاثف مكوّنة الغيوم وتسقط أمطاراً.\n\nتحدٍّ للتعمّق:\n- لماذا لا ينقص ماء الأرض رغم التبخّر المستمر؟\n- ماذا يحدث للدورة في منطقة شديدة البرودة؟'},
+    quiz:[
+     {q:'ما اسم تحوّل الماء إلى بخار؟',o:['التكاثف','التبخّر','التجمّد'],a:1},
+     {q:'ماذا يتكوّن من تكاثف البخار في السماء؟',o:['الغيوم','الرمال','الصخور'],a:0}
+    ]}
+  ];
+}
+
+/* ترحيل: من level القديم إلى grade */
+function migrate(l){
+  if(l&&!l.grade){
+    if(l.level==='إعدادي')l.grade=gKey('الإعدادي','الأولى');
+    else if(l.level==='ثانوي')l.grade=gKey('الثانوي','الأولى باك');
+    else l.grade=gKey('الابتدائي','السادسة');
+  }
+  return l;
+}
+
+/* تنظيف البيانات المخزّنة أو المستوردة قبل عرضها */
+const str=x=>typeof x==='string'?x:'';
+const safeId=x=>typeof x==='string'&&/^[\w-]{1,40}$/.test(x);
+function cleanLesson(l){
+  if(!l||!safeId(l.id)||!str(l.title)||!l.versions||typeof l.versions!=='object')return null;
+  migrate(l);
+  const v=l.versions;l.versions={support:str(v.support),normal:str(v.normal),advanced:str(v.advanced)};
+  l.quiz=(Array.isArray(l.quiz)?l.quiz:[]).filter(q=>q&&str(q.q)&&Array.isArray(q.o)&&q.o.length>1&&Number.isInteger(q.a)&&q.a>=0&&q.a<q.o.length);
+  return l;
+}
+function cleanAttempt(a){
+  return a&&safeId(a.id)&&safeId(a.lessonId)&&Number.isInteger(a.score)&&Number.isInteger(a.total)&&a.total>0&&a.score>=0&&a.score<=a.total?a:null;
+}
+const cleanList=(x,f)=>(Array.isArray(x)?x:[]).map(f).filter(Boolean);
+
+let user=L.get('amks_user',null);
+if(user&&!user.grade){user=migrate(user);if(!user.grade)user.grade=defaultGrade;}
+let lessons=cleanList(L.get('amks_lessons',null)||seed(),cleanLesson);
+let attempts=cleanList(L.get('amks_attempts',[]),cleanAttempt);
+let cfg=L.get('amks_settings',{endpoint:''});
+const persist=()=>{L.set('amks_lessons',lessons);L.set('amks_attempts',attempts)};
+let S={view:user?(user.role==='teacher'?'mine':'lessons'):'login',id:null,ver:'normal',result:null,chat:[],ctx:'',busy:false,editing:null,ans:{}};
+
+/* ===== الذكاء الاصطناعي (يتصل بخادمك) ===== */
+async function callAI(prompt){
+  if(!cfg.endpoint)return null;
+  const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),30000);
+  try{
+    const r=await fetch(cfg.endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({system:SYSTEM,prompt}),signal:ac.signal});
+    if(!r.ok)throw new Error('AI '+r.status);
+    const j=await r.json();
+    return j.reply||null;
+  }finally{clearTimeout(timer)}
+}
+function localReply(q,ctx){
+  const head=ctx?'بخصوص درس «'+ctx.title+'»: ':'';
+  const hint=ctx?'\nتذكير من الدرس: '+String(ctx.versions.support||'').split('\n').slice(0,3).join(' ').slice(0,200)+'\n':'';
+  return head+'دعنا نفكّر معاً بدل أن أعطيك الحل مباشرة.\n1. ما الذي تعرفه أصلاً عن «'+q.slice(0,60)+'»؟\n2. أعد صياغة السؤال بكلماتك.\n3. اكتب أول خطوة تتوقعها وسأساعدك في تصحيحها.'+hint+'\n(ردّ تجريبي: اربط المساعد بخادم الذكاء الاصطناعي من «الإعدادات» للحصول على شروحات حقيقية.)';
+}
+
+/* تقسيم النص إلى جمل دون كسر الأعداد العشرية مثل 2.5 */
+function sentences(t){
+  const s=String(t||'').replace(/\r/g,'');
+  const out=[];let buf='';
+  for(let i=0;i<s.length;i++){
+    const ch=s[i];
+    if(ch==='\n'){if(buf.trim())out.push(buf.trim());buf='';continue}
+    buf+=ch;
+    const num=/^\s*[0-9٠-٩]+\.$/.test(buf); /* ترقيم قائمة وليس نهاية جملة */
+    const end=('!؟?').includes(ch)||(ch==='.'&&!num&&(i===s.length-1||s[i+1]===' '));
+    if(end){if(buf.trim())out.push(buf.trim());buf=''}
+  }
+  if(buf.trim())out.push(buf.trim());
+  return out;
+}
+function genLocal(f){
+  const ss=sentences(f.notes||'');
+  const normal=(f.objective?'هدف الدرس: '+f.objective+'\n\n':'')+(ss.length?ss.join('\n'):(f.title||''));
+  const steps=ss.length?ss.map(x=>x.replace(/^[0-9٠-٩]+[.)\-]\s+/,'')):[(f.objective||f.title||'')].filter(Boolean);
+  const support='الفكرة الأساسية: '+(f.objective||f.title||'')+'\n\nخطوة بخطوة:\n'+
+    (steps.length?steps.map((s,i)=>(i+1)+'. '+s).join('\n'):'1. اقرأ الدرس جيداً.')+
+    '\n\nتذكّر: '+(f.objective||steps[0]||f.title||'');
+  const advanced=normal+'\n\nتحدٍّ للتعمّق:\n- اشرح «'+(f.title||'')+'» بأسلوبك لزميل لم يفهمه.\n- أعطِ مثالاً من الحياة اليومية يرتبط بالدرس.\n- ماذا يتغيّر لو غيّرنا أحد عناصر الدرس؟ علّل جوابك.';
+  return {support,normal,advanced};
+}
+async function generate(f){
+  try{
+    const r=await callAI('أنشئ ثلاث نسخ لدرس «'+f.title+'» ('+f.subject+'، مستوى '+gLabel(f.grade)+'). الهدف: '+f.objective+'. المحتوى: '+f.notes+'\nأعد JSON فقط بالمفاتيح support (مبسّط بخطوات قصيرة) وnormal وadvanced (مع أسئلة تحدٍّ).');
+    if(r){const m=r.match(/\{[\s\S]*\}/);if(m){const j=JSON.parse(m[0]);if([j.support,j.normal,j.advanced].every(x=>typeof x==='string'&&x))return j}}
+  }catch(e){}
+  if(cfg.endpoint)alert('تعذّر الحصول على النسخ من خادم الذكاء الاصطناعي، فاستُعمل التوليد المحلي. راجع النسخ قبل النشر.');
+  return genLocal(f);
+}
+
+/* ===== واجهات ===== */
+const lessonById=id=>lessons.find(l=>l.id===id);
+const pct=(a,b)=>b?Math.round(100*a/b):0;
+const para=t=>esc(t).split(/\n\n+/).map(p=>'<p>'+p+'</p>').join('');
+
+function vBar(){
+  if(!user)return '<span class="brand">amkssalearn</span>';
+  const tabs=user.role==='teacher'?[['mine','دروسي'],['new','درس جديد'],['results','النتائج']]:[['lessons','الدروس'],['progress','تقدّمي'],['assistant','المساعد الذكي']];
+  return '<span class="brand">amkssalearn</span><nav>'+tabs.map(t=>'<button data-act="nav" data-v="'+t[0]+'" class="'+(S.view===t[0]?'active':'')+'">'+t[1]+'</button>').join('')+'</nav>'+
+   '<span class="mut small">'+esc(user.name)+' · '+esc(gLabel(user.grade))+'</span><button class="ghost" data-act="nav" data-v="settings">الإعدادات</button><button class="ghost" data-act="logout">خروج</button>';
+}
+function vLogin(){
+  return '<div class="card narrow"><h2>مرحباً بك في amkssalearn</h2><p class="mut">تعلّم بمرافقة أستاذك والذكاء الاصطناعي.</p>'+
+  '<label>الاسم<input id="lg-name" placeholder="اسمك"></label>'+
+  '<label>أنا<select id="lg-role"><option value="pupil">تلميذ / تلميذة</option><option value="teacher">أستاذ / أستاذة</option></select></label>'+
+  '<label>المستوى الدراسي<select id="lg-grade">'+gradeOptions(defaultGrade)+'</select></label>'+
+  '<button class="btn" data-act="login">دخول</button><p class="mut small">النسخة التجريبية تحفظ البيانات في هذا الجهاز فقط. لنقلها إلى جهاز آخر استعمل «تصدير» في الإعدادات.</p></div>';
+}
+function vLessons(){
+  const list=lessons.filter(l=>l.published&&l.grade===user.grade);
+  return '<h2>دروس '+esc(gLabel(user.grade))+'</h2>'+(list.length?'<div class="grid">'+list.map(l=>
+   '<div class="card"><h3>'+esc(l.title)+'</h3><span class="chip">'+esc(l.subject)+'</span><p class="mut small">الأستاذ: '+esc(l.authorName)+'</p><button class="btn" data-act="open" data-id="'+esc(l.id)+'">ابدأ الدرس</button></div>').join('')+'</div>':'<div class="card mut">لا توجد دروس منشورة لمستواك بعد. اطلب من أستاذك تصدير دروسه واستيرادها في الإعدادات.</div>');
+}
+function suggestVer(l){
+  const mine=attempts.filter(a=>a.pupilId===user.id&&a.lessonId===l.id).sort((a,b)=>b.date-a.date)[0];
+  if(!mine)return 'normal';
+  const p=pct(mine.score,mine.total);
+  return p<50?'support':p>=80?'advanced':'normal';
+}
+function vLesson(){
+  const l=lessonById(S.id);if(!l)return '<div class="card">الدرس غير موجود.</div>';
+  const isP=user.role==='pupil',r=S.result;
+  let h='<div class="card"><div class="row"><button class="ghost" data-act="nav" data-v="'+(isP?'lessons':'mine')+'">← رجوع</button></div><h2>'+esc(l.title)+'</h2><span class="chip">'+esc(l.subject)+'</span><span class="chip gray">'+esc(gLabel(l.grade))+'</span>'+
+   '<div class="tabs">'+Object.keys(VERS).map(k=>'<button data-act="ver" data-v="'+k+'" class="'+(S.ver===k?'active':'')+'">'+VERS[k]+'</button>').join('')+'</div>'+
+   '<div class="content">'+para(l.versions[S.ver]||l.versions.normal||'')+'</div></div>';
+  if(l.quiz&&l.quiz.length){
+    h+='<div class="card"><h3>اختبر فهمك</h3>'+l.quiz.map((q,i)=>'<div class="q"><b>'+(i+1)+'. '+esc(q.q)+'</b>'+q.o.map((o,j)=>{
+      const cls=r?(j===q.a?' right':(r.ans[i]===j?' wrong':'')):'';
+      const on=(r?r.ans[i]:S.ans[i])===j;
+      return '<label class="opt'+cls+'" style="font-weight:400"><input type="radio" name="q'+i+'" value="'+j+'"'+(on?' checked':'')+(r||!isP?' disabled':'')+'>'+esc(o)+'</label>';
+    }).join('')+'</div>').join('');
+    if(isP&&!r)h+='<button class="btn" data-act="submit">أرسل الإجابات</button>';
+    if(r){
+      const p=pct(r.score,r.total);
+      h+='<div class="note"><b>نتيجتك: '+r.score+' / '+r.total+' ('+p+'%)</b><br>'+(p<50?'لا بأس، جرّب النسخة المبسّطة ثم أعد المحاولة، أو اسأل المساعد الذكي.':p>=80?'ممتاز! جرّب النسخة المعمّقة للتحدّي.':'جيّد، راجع الأسئلة الخاطئة وأعد المحاولة.')+'</div><button class="btn sec" data-act="retry">إعادة المحاولة</button>';
+    }
+    h+='</div>';
+  }
+  return h;
+}
+function vProgress(){
+  const mine=attempts.filter(a=>a.pupilId===user.id).sort((a,b)=>b.date-a.date);
+  if(!mine.length)return '<h2>تقدّمي</h2><div class="card mut">لم تُنجز أي اختبار بعد. ابدأ بدرس من قائمة الدروس.</div>';
+  const avg=Math.round(mine.reduce((s,a)=>s+pct(a.score,a.total),0)/mine.length);
+  const subs={};mine.forEach(a=>{(subs[a.subject]=subs[a.subject]||[]).push(pct(a.score,a.total))});
+  return '<h2>تقدّمي</h2><div class="card"><h3>المعدّل العام: '+avg+'%</h3>'+Object.keys(subs).map(s=>{const v=Math.round(subs[s].reduce((a,b)=>a+b,0)/subs[s].length);
+    return '<div style="margin:10px 0"><div class="row" style="justify-content:space-between"><span>'+esc(s)+'</span><span>'+v+'%</span></div><div class="bar-out"><div class="bar-in" style="width:'+v+'%"></div></div></div>'}).join('')+'</div>'+
+   '<div class="card"><h3>آخر المحاولات</h3><table><tr><th>الدرس</th><th>النسخة</th><th>النتيجة</th><th>التاريخ</th></tr>'+mine.slice(0,10).map(a=>'<tr><td>'+esc(a.lessonTitle)+'</td><td>'+esc(VERS[a.ver]||'')+'</td><td>'+a.score+'/'+a.total+'</td><td>'+new Date(a.date).toLocaleDateString('ar')+'</td></tr>').join('')+'</table></div>';
+}
+function vAssistant(){
+  const opts=lessons.filter(l=>l.published&&l.grade===user.grade);
+  return '<h2>المساعد الذكي</h2><div class="card"><label>الدرس المرتبط بسؤالك (اختياري)<select id="as-ctx"><option value="">بدون</option>'+opts.map(l=>'<option value="'+l.id+'"'+(S.ctx===l.id?' selected':'')+'>'+esc(l.title)+'</option>').join('')+'</select></label>'+
+   '<div class="chat" id="chat">'+(S.chat.length?S.chat.map(m=>'<div class="msg '+m.r+'">'+esc(m.t)+'</div>').join(''):'<div class="mut">اسأل عن أي شيء في دروسك. سأرشدك للوصول إلى الحل بنفسك.</div>')+(S.busy?'<div class="msg a">…</div>':'')+'</div>'+
+   '<div class="row" style="margin-top:10px"><input id="as-in" placeholder="اكتب سؤالك" style="flex:1;margin:0"><button class="btn" data-act="send"'+(S.busy?' disabled':'')+'>إرسال</button></div>'+
+   '<p class="mut small">قد يخطئ المساعد؛ الأستاذ هو المرجع.</p></div>';
+}
+function qHTML(item){
+  item=item||{q:'',o:[],a:0};
+  const n=Math.max(3,(item.o||[]).length),idx=Array.from({length:n},(_,i)=>i);
+  const o=idx.map(i=>(item.o&&item.o[i])||'');
+  return '<div class="qi"><input class="qq" placeholder="نص السؤال" value="'+esc(item.q||'')+'">'+
+   o.map((v,i)=>'<input class="qo" placeholder="الخيار '+(i+1)+'" value="'+esc(v)+'">').join('')+
+   '<div class="row"><label style="margin:0">الجواب الصحيح<select class="qa">'+idx.map(i=>'<option value="'+i+'"'+(i===(item.a||0)?' selected':'')+'>الخيار '+(i+1)+'</option>').join('')+'</select></label><button class="btn danger" data-act="rmq" type="button">حذف السؤال</button></div></div>';
+}
+function vNew(){
+  const ed=S.editing?lessonById(S.editing):null;
+  const v=(ed&&ed.versions)?ed.versions:{support:'',normal:'',advanced:''};
+  return '<h2>'+(ed?'تعديل الدرس':'درس مكيّف جديد')+'</h2><div class="card">'+
+   '<label>عنوان الدرس<input id="n-title" value="'+esc(ed?ed.title:'')+'"></label>'+
+   '<div class="row"><label style="flex:1">المادة<select id="n-sub">'+SUBJECTS.map(s=>'<option'+(ed&&ed.subject===s?' selected':'')+'>'+s+'</option>').join('')+'</select></label>'+
+   '<label style="flex:1">المستوى<select id="n-grade">'+gradeOptions(ed?ed.grade:(user.grade||defaultGrade))+'</select></label></div>'+
+   '<label>الهدف التعليمي<input id="n-obj" value="'+esc(ed?ed.objective:'')+'"></label>'+
+   '<label>محتوى الدرس أو ملاحظاتك<textarea id="n-notes" placeholder="اكتب الدرس بجمل واضحة، وسيُنتج التطبيق ثلاث نسخ منه">'+esc(ed?(ed.notes||''):'')+'</textarea></label>'+
+   '<button class="btn" data-act="gen" id="gen-btn">توليد النسخ المكيّفة</button></div>'+
+   '<div class="card"><h3>النسخ (راجعها وعدّلها قبل النشر)</h3>'+Object.keys(VERS).map(k=>'<label>'+VERS[k]+'<textarea id="v-'+k+'">'+esc(v[k]||'')+'</textarea></label>').join('')+'</div>'+
+   '<div class="card"><h3>أسئلة الاختبار</h3><div id="qs">'+((ed&&ed.quiz&&ed.quiz.length)?ed.quiz.map(qHTML).join(''):qHTML())+'</div><button class="btn sec" data-act="addq" type="button">+ إضافة سؤال</button></div>'+
+   '<div class="row"><label style="margin:0;display:flex;gap:8px;align-items:center"><input type="checkbox" id="n-pub" style="width:auto;margin:0"'+(ed&&ed.published?' checked':'')+'>نشر الدرس للتلاميذ فوراً</label><button class="btn" data-act="save">'+(ed?'حفظ التعديلات':'حفظ الدرس')+'</button>'+(ed?'<button class="btn sec" data-act="cancel-edit">إلغاء</button>':'')+'</div>';
+}
+function vMine(){
+  const mine=lessons.filter(l=>l.author===user.id);
+  return '<h2>دروسي</h2>'+(mine.length?'<div class="grid">'+mine.map(l=>'<div class="card"><h3>'+esc(l.title)+'</h3><span class="chip">'+esc(l.subject)+'</span><span class="chip gray">'+esc(gLabel(l.grade))+'</span><p class="mut small">'+(l.published?'منشور':'مسودة')+' · '+((l.quiz&&l.quiz.length)||0)+' أسئلة</p>'+
+   '<div class="row"><button class="btn sec" data-act="open" data-id="'+esc(l.id)+'">معاينة</button><button class="btn sec" data-act="edit" data-id="'+esc(l.id)+'">تعديل</button><button class="btn sec" data-act="toggle" data-id="'+esc(l.id)+'">'+(l.published?'إلغاء النشر':'نشر')+'</button><button class="btn danger" data-act="del" data-id="'+esc(l.id)+'">حذف</button></div></div>').join('')+'</div>':'<div class="card mut">لم تُنشئ دروساً بعد. اضغط «درس جديد».</div>');
+}
+function vResults(){
+  const mine=lessons.filter(l=>l.author===user.id);
+  if(!mine.length)return '<h2>النتائج</h2><div class="card mut">أنشئ درساً أولاً.</div>';
+  return '<h2>نتائج التلاميذ</h2><p class="mut small">تُحتسب النتائج المسجّلة على هذا الجهاز. لجمع نتائج قسم كامل يلزم خادم مشترك.</p>'+mine.map(l=>{
+    const at=attempts.filter(a=>a.lessonId===l.id);
+    const avg=at.length?Math.round(at.reduce((s,a)=>s+pct(a.score,a.total),0)/at.length):0;
+    return '<div class="card"><h3>'+esc(l.title)+'</h3><p class="mut small">'+at.length+' محاولة'+(at.length?' · المعدّل '+avg+'%':'')+'</p>'+
+     (at.length?'<table><tr><th>التلميذ</th><th>النسخة</th><th>النتيجة</th><th></th></tr>'+at.slice().sort((a,b)=>b.date-a.date).slice(0,15).map(a=>{const p=pct(a.score,a.total);return '<tr><td>'+esc(a.pupilName)+'</td><td>'+esc(VERS[a.ver]||'')+'</td><td>'+a.score+'/'+a.total+' ('+p+'%)</td><td>'+(p<50?'<span class="low">يحتاج دعماً</span>':'')+'</td></tr>'}).join('')+'</table>':'')+'</div>';
+  }).join('');
+}
+function vSettings(){
+  return '<h2>الإعدادات</h2><div class="card"><label>عنوان خادم الذكاء الاصطناعي (اختياري)<input id="st-ep" dir="ltr" placeholder="https://your-server.com/api/ai" value="'+esc(cfg.endpoint)+'"></label>'+
+   '<p class="mut small">يرسل التطبيق {system, prompt} ويتوقع {reply}. لا تضع مفاتيح API داخل هذا الملف؛ ضعها في خادمك. بدون عنوان تعمل ردود تجريبية محلية.</p><button class="btn" data-act="savecfg">حفظ</button></div>'+
+   '<div class="card"><h3>تصدير واستيراد</h3><p class="mut small">'+(user.role==='teacher'?'صدّر دروسك إلى ملف ثم استوردها على جهاز التلميذ. لا يحتوي الملف على نتائج التلاميذ. لجمع النتائج استورد هنا الملفات التي يرسلها تلاميذك.':'استورد ملف دروس أستاذك. ولإرسال نتائجك إليه صدّرها إلى ملف.')+'</p>'+
+   '<div class="row"><button class="btn" data-act="exportData">'+(user.role==='teacher'?'تصدير دروسي':'تصدير نتائجي')+'</button><button class="btn sec" data-act="importData">استيراد من ملف</button></div>'+
+   '<label style="margin-top:12px">ملف JSON<input type="file" id="imp-file" accept=".json,application/json"></label></div>';
+}
+
+function render(){
+  $('#bar').innerHTML=vBar();
+  const v=S.view;
+  const map={login:vLogin,lessons:vLessons,lesson:vLesson,progress:vProgress,assistant:vAssistant,new:vNew,mine:vMine,results:vResults,settings:vSettings};
+  $('#app').innerHTML=(map[user?v:'login']||vLogin)();
+  const c=$('#chat');if(c)c.scrollTop=c.scrollHeight;
+}
+
+/* ===== الأحداث ===== */
+const A={
+  login(){
+    const name=$('#lg-name').value.trim();if(!name){$('#lg-name').focus();return}
+    const role=$('#lg-role').value,grade=$('#lg-grade').value;
+    /* نفس الاسم والصفة = نفس الحساب (والمستوى أيضاً للتلميذ)، حتى لا تضيع الدروس والنتائج بعد الخروج */
+    const key=role+'|'+name+(role==='pupil'?'|'+grade:'');
+    const ids=L.get('amks_ids',{});
+    let id=ids[key];
+    if(!id&&role==='teacher'){const l=lessons.find(x=>x.authorName===name&&x.author!=='seed');if(l)id=l.author}
+    if(!id&&role==='pupil'){const a=attempts.find(x=>x.pupilName===name&&(lessonById(x.lessonId)||{}).grade===grade);if(a)id=a.pupilId}
+    user={id:safeId(id)?id:uid(),name,role,grade};
+    ids[key]=user.id;L.set('amks_ids',ids);
+    L.set('amks_user',user);S.view=user.role==='teacher'?'mine':'lessons';render();
+  },
+  logout(){user=null;L.del('amks_user');S={view:'login',id:null,ver:'normal',result:null,chat:[],ctx:'',busy:false,editing:null,ans:{}};render()},
+  nav(d){S.view=d.v;S.result=null;if(d.v==='new')S.editing=null;render()},
+  open(d){S.id=d.id;S.result=null;S.ans={};const l=lessonById(d.id);S.ver=user.role==='pupil'?suggestVer(l):'normal';S.view='lesson';render()},
+  edit(d){S.editing=d.id;S.view='new';S.result=null;render()},
+  'cancel-edit'(){S.editing=null;S.view='mine';render()},
+  ver(d){S.ver=d.v;render()},
+  retry(){S.result=null;S.ans={};render()},
+  submit(){
+    const l=lessonById(S.id);
+    if(!l||!l.quiz||!l.quiz.length)return;
+    const ans=l.quiz.map((q,i)=>{const c=$('input[name=q'+i+']:checked');return c?+c.value:-1});
+    if(ans.includes(-1)){alert('أجب عن كل الأسئلة أولاً.');return}
+    const score=ans.filter((a,i)=>a===l.quiz[i].a).length;
+    attempts.push({id:uid(),pupilId:user.id,pupilName:user.name,lessonId:l.id,lessonTitle:l.title,subject:l.subject,score,total:l.quiz.length,ver:S.ver,date:Date.now()});
+    persist();S.result={score,total:l.quiz.length,ans};render();
+  },
+  async send(){
+    const inp=$('#as-in');const t=inp.value.trim();if(!t||S.busy)return;
+    const ses=S; /* جلسة صاحب السؤال */
+    ses.ctx=$('#as-ctx').value;const ctx=lessonById(ses.ctx),grade=user.grade;
+    ses.chat.push({r:'u',t});ses.busy=true;render();
+    let rep;
+    try{rep=await callAI((ctx?'سياق الدرس: '+ctx.title+' — '+ctx.versions.normal+'\n':'')+'سؤال التلميذ ('+gLabel(grade)+'): '+t)}catch(e){rep=null}
+    ses.chat.push({r:'a',t:rep||localReply(t,ctx)});ses.busy=false;
+    if(S!==ses||S.view!=='assistant')return;
+    const draft=$('#as-in').value;render();$('#as-in').value=draft;$('#as-in').focus();
+  },
+  toggle(d){const l=lessonById(d.id);l.published=!l.published;l.updated=Date.now();persist();render()},
+  del(d){if(confirm('حذف هذا الدرس نهائياً؟')){lessons=lessons.filter(l=>l.id!==d.id);persist();render()}},
+  addq(){$('#qs').insertAdjacentHTML('beforeend',qHTML())},
+  rmq(d,b){b.closest('.qi').remove()},
+  async gen(d,b){
+    const f={title:$('#n-title').value.trim(),subject:$('#n-sub').value,grade:$('#n-grade').value,objective:$('#n-obj').value.trim(),notes:$('#n-notes').value.trim()};
+    if(!f.title||!f.notes){alert('اكتب عنوان الدرس ومحتواه أولاً.');return}
+    if(['support','normal','advanced'].some(k=>$('#v-'+k).value.trim())&&!confirm('سيُستبدل محتوى النسخ الحالية. هل تريد المتابعة؟'))return;
+    b.disabled=true;b.textContent='جاري التوليد…';
+    const v=await generate(f);
+    if(!b.isConnected)return;
+    ['support','normal','advanced'].forEach(k=>{$('#v-'+k).value=v[k]});
+    b.disabled=false;b.textContent='إعادة التوليد';
+  },
+  save(){
+    const title=$('#n-title').value.trim();
+    const objective=$('#n-obj').value.trim();
+    const notes=$('#n-notes').value.trim();
+    const grade=$('#n-grade').value;
+    const subject=$('#n-sub').value;
+    const published=$('#n-pub').checked;
+    if(!title){alert('اكتب عنوان الدرس.');return}
+    let v={support:$('#v-support').value.trim(),normal:$('#v-normal').value.trim(),advanced:$('#v-advanced').value.trim()};
+    if(!v.normal&&!notes){alert('ولّد النسخ أو اكتب محتوى الدرس.');return}
+    if(!v.support||!v.normal||!v.advanced){
+      const g=genLocal({title,objective,notes:notes||v.normal});
+      v={support:v.support||g.support,normal:v.normal||g.normal,advanced:v.advanced||g.advanced};
+    }
+    let bad=null;const quiz=[];
+    $$('.qi').forEach(el=>{
+      const qt=$('.qq',el).value.trim();
+      const raw=$$('.qo',el).map(i=>i.value.trim());
+      const ai=+$('.qa',el).value;
+      if(!qt&&raw.every(x=>!x))return;
+      const opts=raw.filter(Boolean);
+      if(!qt){bad=bad||'سؤال بلا نص';return}
+      if(!raw[ai]){bad=bad||('السؤال «'+qt+'»: الجواب الصحيح يشير إلى خيار فارغ');return}
+      if(new Set(opts).size<opts.length){bad=bad||('السؤال «'+qt+'»: فيه خياران متطابقان');return}
+      if(opts.length<2){bad=bad||('السؤال «'+qt+'»: يحتاج خيارين مكتوبين على الأقل');return}
+      quiz.push({q:qt,o:opts,a:opts.indexOf(raw[ai])});
+    });
+    if(bad){alert('راجع الأسئلة: '+bad);return}
+    if(S.editing){
+      const l=lessonById(S.editing);
+      if(l){l.title=title;l.subject=subject;l.grade=grade;l.objective=objective;l.notes=notes;l.versions=v;l.quiz=quiz;l.published=published;l.updated=Date.now()}
+      S.editing=null;
+    }else{
+      lessons.push({id:uid(),title,subject,grade,objective,notes,author:user.id,authorName:user.name,versions:v,quiz,published,created:Date.now()});
+    }
+    persist();S.view='mine';render();
+  },
+  savecfg(){cfg={endpoint:$('#st-ep').value.trim()};L.set('amks_settings',cfg);alert('تم الحفظ');},
+  exportData(){
+    const teacher=user.role==='teacher';
+    const data={app:'amkssalearn',version:3,exported:new Date().toISOString(),
+      lessons:teacher?lessons.filter(l=>l.author===user.id):[],
+      attempts:teacher?[]:attempts.filter(a=>a.pupilId===user.id)};
+    if(!data.lessons.length&&!data.attempts.length){alert(teacher?'لا توجد دروس لتصديرها.':'لا توجد نتائج لتصديرها.');return}
+    const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='amkssalearn-'+Date.now()+'.json';
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  },
+  importData(){
+    const inp=$('#imp-file');
+    if(!inp||!inp.files||!inp.files[0]){alert('اختر ملفاً أولاً.');return}
+    const fr=new FileReader();
+    fr.onload=()=>{
+      try{
+        const d=JSON.parse(fr.result);
+        if(!d||!Array.isArray(d.lessons))throw new Error('format');
+        let added=0,updated=0,results=0;
+        cleanList(d.lessons,cleanLesson).forEach(l=>{
+          if(user.role==='teacher'&&l.authorName===user.name)l.author=user.id; /* استرجاع دروسي على جهاز جديد */
+          const i=lessons.findIndex(x=>x.id===l.id);
+          if(i<0){lessons.push(l);added++}
+          else if((l.updated||0)>(lessons[i].updated||0)){lessons[i]=l;updated++}
+        });
+        cleanList(d.attempts,cleanAttempt).forEach(a=>{if(!attempts.some(x=>x.id===a.id)){attempts.push(a);results++}});
+        persist();alert('تم الاستيراد. دروس جديدة: '+added+'، دروس محدّثة: '+updated+'، نتائج: '+results+'.');render();
+      }catch(e){alert('الملف غير صالح.')}
+    };
+    fr.readAsText(inp.files[0]);
+  }
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&A[b.dataset.act])A[b.dataset.act](b.dataset,b)});
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.type==='radio'&&/^q\d+$/.test(t.name))S.ans[t.name.slice(1)]=+t.value;
+  if(t.id==='as-ctx')S.ctx=t.value;
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='as-in')A.send()});
+render();
+</script>
+</body>
+</html>
