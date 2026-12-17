@@ -1,0 +1,170 @@
+diff -ruN a/README.md b/README.md
+--- a/README.md	2026-12-17 17:09:25.000000000 +0000
++++ b/README.md	2026-12-17 18:01:11.386590507 +0000
+@@ -274,7 +274,7 @@
+ - مفتاح محجوز في نسخة قد لا تراه نسخة أخرى ⇒ خطر دفع مزدوج،
+ - السجل كله يُفقد عند إعادة النشر.
+ 
+-**قبل أي استخدام حقيقي، اضبط `PAYOUT_STORE=kv` (Vercel KV / Upstash Redis) أو `postgres` (Vercel Postgres / Neon) ونفّذ الطريقة الأربع الموثّقة في أعلى `lib/payout-store.js`.** إلى أن تفعل ذلك، الدالة ترفض العمل بـ `PAYOUT_STORE=kv` أو `postgres` بدل أن ترجع بصمت إلى الذاكرة.
++**قبل أي استخدام حقيقي، اضبط `PAYOUT_STORE=kv` (Vercel KV / Upstash Redis) أو `postgres` (Vercel Postgres / Neon) ونفّذ الطرق الأربع الموثّقة في أعلى `lib/payout-store.js`.** إلى أن تفعل ذلك، الدالة ترفض العمل بـ `PAYOUT_STORE=kv` أو `postgres` بدل أن ترجع بصمت إلى الذاكرة.
+ 
+ ### ما هو Testnet فقط اليوم
+ 
+diff -ruN a/api/pi-auth.js b/api/pi-auth.js
+--- a/api/pi-auth.js	2026-12-16 10:09:50.000000000 +0000
++++ b/api/pi-auth.js	2026-12-17 18:01:11.385972540 +0000
+@@ -56,13 +56,13 @@
+ async function parseBody(req) {
+   let body = req.body;
+   if (typeof body === 'string') {
++    // Platform already read the stream: parse the string, never re-read.
+     try {
+       body = JSON.parse(body);
+     } catch (e) {
+       return { error: true };
+     }
+-  }
+-  if (body === undefined || body === null) {
++  } else if (body === undefined || body === null) {
+     const raw = await readBody(req);
+     if (!raw) return { error: true };
+     try {
+@@ -71,7 +71,8 @@
+       return { error: true };
+     }
+   }
+-  if (typeof body !== 'object') return { error: true };
++  // JSON "null", numbers, strings and arrays are not valid bodies.
++  if (typeof body !== 'object' || body === null || Array.isArray(body)) return { error: true };
+   return { body };
+ }
+ 
+diff -ruN a/api/pi-payout.js b/api/pi-payout.js
+--- a/api/pi-payout.js	2026-12-17 17:08:53.000000000 +0000
++++ b/api/pi-payout.js	2026-12-17 18:01:11.386253740 +0000
+@@ -157,13 +157,13 @@
+ async function parseBody(req) {
+   let body = req.body;
+   if (typeof body === 'string') {
++    // Platform already read the stream: parse the string, never re-read.
+     try {
+       body = JSON.parse(body);
+     } catch (e) {
+       return null;
+     }
+-  }
+-  if (body === undefined || body === null) {
++  } else if (body === undefined || body === null) {
+     const raw = await readBody(req);
+     if (!raw) return null;
+     try {
+@@ -172,7 +172,7 @@
+       return null;
+     }
+   }
+-  if (typeof body !== 'object' || Array.isArray(body)) return null;
++  if (typeof body !== 'object' || body === null || Array.isArray(body)) return null;
+   return body;
+ }
+ 
+@@ -241,8 +241,9 @@
+   if (amount < MIN_AMOUNT) {
+     throw new PayoutError(400, 'INVALID_AMOUNT', 'amount is below the smallest payable unit (' + MIN_AMOUNT + ' Pi).');
+   }
+-  const decimals = (String(amount).split('.')[1] || '').length;
+-  if (decimals > 7) {
++  // String(1.5e-7) is "1.5e-7", so counting characters after "." misses it:
++  // compare against the value rounded to 7 decimals instead.
++  if (Number(amount.toFixed(7)) !== amount) {
+     throw new PayoutError(400, 'INVALID_AMOUNT', 'amount may have at most 7 decimal places.');
+   }
+   if (config.maxPayout === null) {
+diff -ruN a/index.html b/index.html
+--- a/index.html	2026-12-17 14:14:49.000000000 +0000
++++ b/index.html	2026-12-17 18:01:11.387693752 +0000
+@@ -10,6 +10,7 @@
+ <style>
+ :root{--p:#4f46e5;--bg:#f5f6fc;--card:#fff;--t:#1e2235;--m:#6b7085;--line:#e7e8f3;--ok:#1a9e5c;--okbg:#e6f6ee;--bad:#c02626;--badbg:#fdeaea}
+ *{box-sizing:border-box;margin:0;padding:0}
++[hidden]{display:none!important}
+ body{font-family:system-ui,"Noto Naskh Arabic",sans-serif;background:var(--bg);color:var(--t);line-height:1.7;padding-bottom:90px;overflow-x:hidden}
+ header{background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;padding:18px 16px 40px;border-radius:0 0 28px 28px}
+ .wrap{max-width:720px;margin:auto}
+@@ -157,9 +158,13 @@
+   if(typeof l.live!=='string')l.live=l.live?String(l.live):'';
+   if(!l.versions||typeof l.versions!=='object')l.versions={support:'',normal:l.notes||l.body||'',advanced:''};
+   if(!Array.isArray(l.quiz))l.quiz=[];
++  /* تنظيف الاختبارات والنسخ: ملف مستورد مشوّه لا يجب أن يعطّل التطبيق */
++  l.quiz=l.quiz.filter(x=>x&&typeof x==='object'&&typeof x.q==='string'&&Array.isArray(x.o)&&x.o.length>=2).map(x=>({q:x.q,o:x.o.map(String),a:(Number.isInteger(x.a)&&x.a>=0&&x.a<x.o.length)?x.a:0}));
++  ['support','normal','advanced'].forEach(k=>{if(typeof l.versions[k]!=='string')l.versions[k]=''});
+   if(!l.title&&l.body)l.title=String(l.body).slice(0,40);
+   return l;
+ }
++const validAttempt=a=>!!(a&&typeof a==='object'&&a.id&&Number.isFinite(a.score)&&Number.isFinite(a.total));
+ function migrateNews(n){
+   if(!n||typeof n!=='object')return null;
+   const title=String(n.title||'').trim();
+@@ -171,8 +176,9 @@
+ /* ==================== الحالة ==================== */
+ let session=L.get('al_session',null);   /* جلسة Pi أو جلسة تجريبية */
+ let profile=L.get('al_profile',null);   /* {role,grade,name} */
++if(profile&&typeof profile==='object'&&!profile.grade)profile.grade=defaultGrade;
+ let lessons=(L.get('al_lessons',null)||seed()).map(migrate);
+-let attempts=L.get('al_attempts',[]);
++let attempts=(L.get('al_attempts',[])||[]).filter(validAttempt);
+ let news=(L.get('al_news',[])||[]).map(migrateNews).filter(Boolean);
+ let cfg={endpoint:L.get('al_server','')};
+ const persist=()=>{L.set('al_lessons',lessons);L.set('al_attempts',attempts);L.set('al_news',news)};
+@@ -631,7 +637,7 @@
+       if(!raw[ai]){bad=bad||('السؤال «'+qt+'»: الجواب الصحيح يشير إلى خيار فارغ');return}
+       const opts=raw.filter(Boolean);
+       if(opts.length<2){bad=bad||('السؤال «'+qt+'»: يحتاج خيارين مكتوبين على الأقل');return}
+-      quiz.push({q:qt,o:opts,a:opts.indexOf(raw[ai])});
++      quiz.push({q:qt,o:opts,a:raw.slice(0,ai).filter(Boolean).length});
+     });
+     if(bad){alert('راجع الأسئلة: '+bad);return}
+     if(S.editing){
+@@ -675,7 +681,7 @@
+         const inl=Array.isArray(d.lessons)?d.lessons:(Array.isArray(d.items)?d.items:[]);
+         let added=0;
+         inl.forEach(l=>{if(!l||!l.title)return;migrate(l);if(lessons.some(x=>x.id===l.id))return;if(profile&&profile.role==='teacher'){l.author=session.id;l.authorName=profile.name}lessons.push(l);added++});
+-        if(Array.isArray(d.attempts))attempts=attempts.concat(d.attempts.filter(a=>a&&a.id&&!attempts.some(x=>x.id===a.id)));
++        if(Array.isArray(d.attempts))attempts=attempts.concat(d.attempts.filter(a=>validAttempt(a)&&!attempts.some(x=>x.id===a.id)));
+         let addedNews=0;
+         (Array.isArray(d.news)?d.news:[]).forEach(n=>{const m=migrateNews(n);if(!m||news.some(x=>x.id===m.id))return;news.push(m);addedNews++});
+         persist();alert('تم استيراد '+added+' درساً و'+addedNews+' خبراً.');render();
+diff -ruN a/test/pi-auth.test.js b/test/pi-auth.test.js
+--- a/test/pi-auth.test.js	2026-12-16 10:10:11.000000000 +0000
++++ b/test/pi-auth.test.js	2026-12-17 18:01:18.598404148 +0000
+@@ -86,6 +86,16 @@
+     badJson.status === 400 && badJson.json && badJson.json.code === 'BAD_BODY',
+     badJson.status + ' ' + badJson.text.slice(0, 120));
+ 
++  const nullBody = await call('POST', 'null');
++  check('JSON null body -> 400 (no crash)',
++    nullBody.status === 400 && nullBody.json && nullBody.json.code === 'BAD_BODY',
++    nullBody.status + ' ' + nullBody.text.slice(0, 120));
++
++  const arrayBody = await call('POST', '[1,2]');
++  check('JSON array body -> 400 (no crash)',
++    arrayBody.status === 400 && arrayBody.json && arrayBody.json.code === 'BAD_BODY',
++    arrayBody.status + ' ' + arrayBody.text.slice(0, 120));
++
+   const blankToken = await call('POST', JSON.stringify({ accessToken: '   ' }));
+   check('blank token -> 400 MISSING_TOKEN',
+     blankToken.status === 400 && blankToken.json && blankToken.json.code === 'MISSING_TOKEN',
+diff -ruN a/test/pi-payout.test.js b/test/pi-payout.test.js
+--- a/test/pi-payout.test.js	2026-12-17 17:08:50.000000000 +0000
++++ b/test/pi-payout.test.js	2026-12-17 18:01:23.377767903 +0000
+@@ -238,6 +238,11 @@
+   }
+   {
+     const { handler } = makeHandler({});
++    const r = await call(handler, { body: validBody({ amount: 1.5e-7 }), headers: authHeader() });
++    check('1.5e-7 (8 decimals in exponent form) -> 400 INVALID_AMOUNT', r.status === 400 && r.json.code === 'INVALID_AMOUNT', r.status + ' ' + r.json.code);
++  }
++  {
++    const { handler } = makeHandler({});
+     const r = await call(handler, { body: validBody({ memo: '' }), headers: authHeader() });
+     check('empty memo -> 400 INVALID_MEMO', r.status === 400 && r.json.code === 'INVALID_MEMO', r.status + ' ' + r.json.code);
+   }

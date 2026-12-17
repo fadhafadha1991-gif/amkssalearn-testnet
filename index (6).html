@@ -1,0 +1,710 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>AmkssaLearn</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📘</text></svg>">
+<script src="https://sdk.minepi.com/pi-sdk.js"></script>
+<style>
+:root{--p:#4f46e5;--bg:#f5f6fc;--card:#fff;--t:#1e2235;--m:#6b7085;--line:#e7e8f3;--ok:#1a9e5c;--okbg:#e6f6ee;--bad:#c02626;--badbg:#fdeaea}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font-family:system-ui,"Noto Naskh Arabic",sans-serif;background:var(--bg);color:var(--t);line-height:1.7;padding-bottom:90px;overflow-x:hidden}
+header{background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;padding:18px 16px 40px;border-radius:0 0 28px 28px}
+.wrap{max-width:720px;margin:auto}
+header h1{font-size:1.4rem}header p{opacity:.9;font-size:.9rem}
+main{max-width:720px;margin:-22px auto 0;padding:16px 14px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:0 4px 14px #1e22350d}
+h2{font-size:1.1rem;margin:18px 2px 10px}
+h3{font-size:1rem;margin-bottom:6px}
+.card p{margin:0 0 8px}
+input,select,textarea{width:100%;font:inherit;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--t);margin-bottom:10px}
+textarea{min-height:90px;resize:vertical}
+label{display:block;font-size:.9rem;color:var(--t)}
+label>span{display:block;margin-bottom:4px}
+.btn{font:inherit;border:0;border-radius:12px;padding:10px 16px;background:var(--p);color:#fff;cursor:pointer;display:inline-block;text-decoration:none}
+.btn.soft{background:#eeedff;color:var(--p)}.btn.del{background:var(--badbg);color:var(--bad)}
+.btn[disabled]{opacity:.6;cursor:progress}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--m);font-size:.88rem;overflow-wrap:anywhere}
+.small{font-size:.82rem}
+.chip{display:inline-block;background:#eeedff;color:var(--p);border-radius:20px;padding:1px 10px;font-size:.75rem;margin-left:6px}
+.chip.gray{background:#eef0f4;color:var(--m)}
+.tabs{display:flex;gap:6px;margin:10px 0;flex-wrap:wrap}
+.tabs button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 12px;font:inherit;cursor:pointer;color:var(--t)}
+.tabs button.on{background:var(--p);color:#fff;border-color:var(--p)}
+.content{overflow-wrap:anywhere}
+.content p{margin:0 0 10px;white-space:pre-wrap}
+.q{border-top:1px solid var(--line);padding:12px 0}
+.opt{display:flex;gap:8px;align-items:center;padding:5px 9px;border-radius:10px;margin:3px 0}
+.opt input{width:auto;margin:0}
+.opt.right{background:var(--okbg)}.opt.wrong{background:var(--badbg)}
+.note{background:#eeedff;border-radius:12px;padding:10px 14px;margin:10px 0;overflow-wrap:anywhere}
+.chat{display:flex;flex-direction:column;gap:8px;min-height:200px;max-height:50vh;overflow:auto;padding:2px}
+.msg{max-width:85%;padding:9px 13px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.u{background:var(--p);color:#fff;align-self:flex-start}
+.msg.a{background:#eef0f4;align-self:flex-end}
+.bar-out{background:#eef0f4;border-radius:8px;height:12px;overflow:hidden}.bar-in{background:var(--p);height:100%}
+.scrollx{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.85rem}
+th,td{text-align:right;padding:7px 6px;border-bottom:1px solid var(--line)}
+.low{color:var(--bad);font-weight:600}
+.qi{border:1px dashed var(--line);border-radius:12px;padding:10px;margin:8px 0}
+.qi input{margin-bottom:6px}
+.live-wrap{position:relative;width:100%;max-width:100%;padding-top:56.25%;background:#000;border-radius:12px;overflow:hidden}
+.live-wrap iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0}
+.live-note{margin-top:8px;overflow-wrap:anywhere}
+.news h3{margin:0 0 2px}
+.news .meta{color:var(--m);font-size:.8rem;margin-bottom:6px}
+.news .body{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 10px}
+#gate{display:none;max-width:460px;margin:-22px auto 0;padding:0 14px}
+body.locked #gate{display:block}body.locked main,body.locked nav{display:none}
+#gate label{display:flex;gap:8px;align-items:center;margin-bottom:12px}#gate input{width:auto;margin:0}
+#gate .btn{width:100%;background:#6b2fa0;margin-bottom:10px}
+#piStatus{color:var(--bad);font-size:.88rem}
+#piStatus:empty{display:none}
+#piDetail{color:var(--m);font-size:.75rem;margin-top:4px;overflow-wrap:anywhere}
+#devLogin{background:#b8860b}
+.dev{background:#fff4d6;border:1px dashed #b8860b;color:#7a5200;border-radius:12px;padding:8px 10px;font-size:.82rem;margin-bottom:10px;overflow-wrap:anywhere}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom))}
+nav button{flex:1;border:0;background:none;font:inherit;font-size:.72rem;color:var(--m);cursor:pointer;padding:0 2px}
+nav button span{display:block;font-size:1.3rem}
+nav button.on{color:var(--p);font-weight:bold}
+</style>
+</head>
+<body class="locked">
+<header><div class="wrap"><h1>📘 AmkssaLearn</h1><p id="hello">مرحباً بك 👋</p><p id="sub">فضاء الأساتذة والتلاميذ</p></div></header>
+<div id="gate"><div class="card">
+  <h2>تسجيل الدخول</h2>
+  <div class="dev" id="devNoteGate" hidden>وضع تجريبي محلي: هذا ليس تسجيل دخول Pi حقيقياً. أوقف <span dir="ltr">ENABLE_DEV_LOGIN</span> قبل النشر.</div>
+  <label><input type="checkbox" id="adult">عمري 18 سنة أو أكثر وحساب Pi ملكي</label>
+  <button class="btn" id="login">π الدخول عبر Pi</button>
+  <button class="btn" id="devLogin" hidden>دخول تجريبي (بدون Pi)</button>
+  <p class="muted">🔒 لن نطلب منك أبداً عبارة المرور الخاصة بمحفظتك.</p>
+  <p id="piStatus" role="status" aria-live="polite"></p>
+  <p id="piDetail" dir="ltr" hidden></p>
+</div></div>
+<main id="app"></main>
+<nav id="nav"></nav>
+<script>
+/* ==================== أدوات عامة ==================== */
+const $=id=>document.getElementById(id);
+const q1=(s,el=document)=>el.querySelector(s);
+const qa=(s,el=document)=>[...el.querySelectorAll(s)];
+const L={
+  get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v===null||v===undefined?d:v}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){alert('تعذّر الحفظ على هذا الجهاز')}},
+  del(k){try{localStorage.removeItem(k)}catch(e){}}
+};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const pct=(a,b)=>b?Math.round(100*a/b):0;
+const para=t=>esc(t).split(/\n\n+/).map(p=>'<p>'+p+'</p>').join('');
+const fmtDate=d=>{try{return new Date(d).toLocaleDateString('ar')}catch(e){return ''}};
+
+/* ==================== المستويات: دورة + مستوى ==================== */
+const CYCLES={'الابتدائي':['الأولى','الثانية','الثالثة','الرابعة','الخامسة','السادسة'],'الإعدادي':['الأولى','الثانية','الثالثة'],'الثانوي':['الجذع المشترك','الأولى باك','الثانية باك']};
+const gKey=(c,g)=>c+'|'+g;
+const gLabel=k=>{const p=String(k||'').split('|');return p.length===2?(p[0]+' - '+p[1]):(k||'')};
+function gradeOptions(sel){
+  let h='';
+  for(const c in CYCLES){
+    h+='<optgroup label="'+esc(c)+'">'+CYCLES[c].map(g=>{const k=gKey(c,g);return '<option value="'+esc(k)+'"'+(k===sel?' selected':'')+'>'+esc(g)+'</option>'}).join('')+'</optgroup>';
+  }
+  return h;
+}
+const defaultGrade=gKey('الابتدائي','الثانية');
+const SUBJECTS=['الرياضيات','العربية','الفرنسية','العلوم','التاريخ والجغرافيا','الإنجليزية'];
+const VERS={support:'مبسّط (دعم)',normal:'عادي',advanced:'معمّق (إثراء)'};
+const SYSTEM='أنت مساعد تعليمي للتلاميذ داخل تطبيق AmkssaLearn. اشرح بلغة بسيطة تناسب مستوى التلميذ، وبأكثر من طريقة عند الحاجة. في التمارين والتقييمات لا تعطِ الحل الجاهز؛ وجّه التلميذ بأسئلة وتلميحات. التزم بالموضوعات التعليمية فقط وبما يناسب سنّ التلميذ، وانبّه أن إجاباتك قد تحتوي أخطاء وأن الأستاذ هو المرجع.';
+
+/* ==================== بيانات البداية ==================== */
+function seed(){
+  return [
+   {id:'s1',title:'مقارنة الكسور',subject:'الرياضيات',grade:gKey('الإعدادي','الأولى'),author:'seed',authorName:'أستاذ تجريبي',published:true,created:Date.now(),
+    objective:'مقارنة كسرين بتوحيد المقامين',notes:'لمقارنة كسرين مختلفي المقام نوجد مقاماً مشتركاً ثم نحوّل الكسرين إليه. بعد التوحيد نقارن البسطين: الكسر الأكبر بسطاً هو الأكبر. مثال: 2/3 و3/4 تصبحان 8/12 و9/12، إذن 3/4 أكبر.',
+    versions:{
+     support:'الفكرة الأساسية: لمقارنة كسرين نجعل المقامين متساويين.\n\nخطوة بخطوة:\n1. اكتب الكسرين.\n2. أوجد مقاماً مشتركاً.\n3. حوّل كل كسر إلى المقام المشترك.\n4. قارن البسطين: الأكبر بسطاً هو الأكبر.\n\nتذكّر: نقارن البسطين بعد توحيد المقام.',
+     normal:'هدف الدرس: مقارنة كسرين بتوحيد المقامين\n\nلمقارنة كسرين مختلفي المقام نوجد مقاماً مشتركاً ثم نحوّل الكسرين إليه. بعد التوحيد نقارن البسطين: الكسر الأكبر بسطاً هو الأكبر. مثال: 2/3 و3/4 تصبحان 8/12 و9/12، إذن 3/4 أكبر.',
+     advanced:'هدف الدرس: مقارنة كسرين بتوحيد المقامين\n\nلمقارنة كسرين مختلفي المقام نوجد مقاماً مشتركاً ثم نحوّل الكسرين إليه. بعد التوحيد نقارن البسطين.\n\nتحدٍّ للتعمّق:\n- هل توجد طريقة لمقارنة كسرين دون توحيد المقام؟ جرّب الضرب التبادلي.\n- رتّب 5/6 و7/9 و11/12 تصاعدياً وبرّر.'},
+    quiz:[
+     {q:'أي الكسرين أكبر: 2/3 أم 3/4؟',o:['2/3','3/4','متساويان'],a:1},
+     {q:'ما المقام المشترك الأصغر للكسرين 1/4 و1/6؟',o:['10','12','24'],a:1}
+    ]},
+   {id:'s2',title:'دورة الماء في الطبيعة',subject:'العلوم',grade:gKey('الابتدائي','السادسة'),author:'seed',authorName:'أستاذ تجريبي',published:true,created:Date.now(),
+    objective:'التعرّف على مراحل دورة الماء',notes:'تسخّن الشمس مياه البحار فتتبخّر، ثم يتكاثف البخار في الأعلى مكوّناً الغيوم، وتسقط الأمطار فيعود الماء إلى الأنهار والبحار وتبدأ الدورة من جديد.',
+    versions:{
+     support:'الفكرة الأساسية: الماء يدور في الطبيعة ولا يختفي.\n\nخطوة بخطوة:\n1. الشمس تسخّن الماء فيتبخّر.\n2. البخار يصعد ويبرد فيصير غيوماً.\n3. الغيوم تُمطر.\n4. المطر يعود إلى الأنهار والبحار.\n\nتذكّر: تبخّر ثم تكاثف ثم أمطار.',
+     normal:'هدف الدرس: التعرّف على مراحل دورة الماء\n\nتسخّن الشمس مياه البحار فتتبخّر، ثم يتكاثف البخار في الأعلى مكوّناً الغيوم، وتسقط الأمطار فيعود الماء إلى الأنهار والبحار وتبدأ الدورة من جديد.',
+     advanced:'هدف الدرس: التعرّف على مراحل دورة الماء\n\nتتبخّر المياه بفعل حرارة الشمس ثم تتكاثف مكوّنة الغيوم وتسقط أمطاراً.\n\nتحدٍّ للتعمّق:\n- لماذا لا ينقص ماء الأرض رغم التبخّر المستمر؟\n- ماذا يحدث للدورة في منطقة شديدة البرودة؟'},
+    quiz:[
+     {q:'ما اسم تحوّل الماء إلى بخار؟',o:['التكاثف','التبخّر','التجمّد'],a:1},
+     {q:'ماذا تتكوّن من تكاثف البخار في السماء؟',o:['الغيوم','الرمال','الصخور'],a:0}
+    ]}
+  ];
+}
+
+/* ==================== الترحيل من الإصدارات القديمة ==================== */
+function migrate(l){
+  if(!l||typeof l!=='object')return l;
+  if(!l.grade){
+    if(l.level==='إعدادي')l.grade=gKey('الإعدادي','الأولى');
+    else if(l.level==='ثانوي')l.grade=gKey('الثانوي','الأولى باك');
+    else if(/الإعدادي/.test(String(l.level||'')))l.grade=gKey('الإعدادي','الأولى');
+    else l.grade=gKey('الابتدائي','السادسة');
+  }
+  if(typeof l.live!=='string')l.live=l.live?String(l.live):'';
+  if(!l.versions||typeof l.versions!=='object')l.versions={support:'',normal:l.notes||l.body||'',advanced:''};
+  if(!Array.isArray(l.quiz))l.quiz=[];
+  /* تنظيف الاختبارات والنسخ: ملف مستورد مشوّه لا يجب أن يعطّل التطبيق */
+  l.quiz=l.quiz.filter(x=>x&&typeof x==='object'&&typeof x.q==='string'&&Array.isArray(x.o)&&x.o.length>=2).map(x=>({q:x.q,o:x.o.map(String),a:(Number.isInteger(x.a)&&x.a>=0&&x.a<x.o.length)?x.a:0}));
+  ['support','normal','advanced'].forEach(k=>{if(typeof l.versions[k]!=='string')l.versions[k]=''});
+  if(!l.title&&l.body)l.title=String(l.body).slice(0,40);
+  return l;
+}
+const validAttempt=a=>!!(a&&typeof a==='object'&&a.id&&Number.isFinite(a.score)&&Number.isFinite(a.total));
+function migrateNews(n){
+  if(!n||typeof n!=='object')return null;
+  const title=String(n.title||'').trim();
+  if(!title)return null;
+  const d=typeof n.date==='number'?n.date:Date.parse(n.date);
+  return {id:n.id?String(n.id):uid(),title,body:String(n.body||''),link:String(n.link||''),date:isNaN(d)?Date.now():d,author:String(n.author||''),authorName:String(n.authorName||'')};
+}
+
+/* ==================== الحالة ==================== */
+let session=L.get('al_session',null);   /* جلسة Pi أو جلسة تجريبية */
+let profile=L.get('al_profile',null);   /* {role,grade,name} */
+if(profile&&typeof profile==='object'&&!profile.grade)profile.grade=defaultGrade;
+let lessons=(L.get('al_lessons',null)||seed()).map(migrate);
+let attempts=(L.get('al_attempts',[])||[]).filter(validAttempt);
+let news=(L.get('al_news',[])||[]).map(migrateNews).filter(Boolean);
+let cfg={endpoint:L.get('al_server','')};
+const persist=()=>{L.set('al_lessons',lessons);L.set('al_attempts',attempts);L.set('al_news',news)};
+persist();
+let S={view:null,id:null,ver:'normal',tab:'v',result:null,chat:[],ctx:'',busy:false,editing:null};
+
+/* ==================== المساعد الذكي ==================== */
+async function callAI(prompt){
+  if(!cfg.endpoint)return null;
+  const r=await fetch(cfg.endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({system:SYSTEM,prompt})});
+  if(!r.ok)throw new Error('AI '+r.status);
+  const j=await r.json();
+  return j.reply||null;
+}
+function localReply(q,ctx){
+  const head=ctx?'بخصوص درس «'+ctx.title+'»: ':'';
+  const hint=ctx?'\nتذكير من الدرس: '+String(ctx.versions.support||'').split('\n').slice(0,3).join(' ').slice(0,200)+'\n':'';
+  return head+'دعنا نفكّر معاً بدل أن أعطيك الحل مباشرة.\n1. ما الذي تعرفه أصلاً عن «'+q.slice(0,60)+'»؟\n2. أعد صياغة السؤال بكلماتك.\n3. اكتب أول خطوة تتوقعها وسأساعدك في تصحيحها.'+hint+'\n(ردّ تجريبي: اربط المساعد بخادم الذكاء الاصطناعي من «حسابي» للحصول على شروحات حقيقية.)';
+}
+/* تقسيم النص إلى جمل دون كسر الأعداد العشرية مثل 2.5 */
+function sentences(t){
+  const s=String(t||'').replace(/\r/g,'');
+  const out=[];let buf='';
+  for(let i=0;i<s.length;i++){
+    const ch=s[i];
+    if(ch==='\n'){if(buf.trim())out.push(buf.trim());buf='';continue}
+    buf+=ch;
+    const end=('!؟?').includes(ch)||(ch==='.'&&(i===s.length-1||s[i+1]===' '));
+    if(end){if(buf.trim())out.push(buf.trim());buf=''}
+  }
+  if(buf.trim())out.push(buf.trim());
+  return out;
+}
+function genLocal(f){
+  const ss=sentences(f.notes||'');
+  const normal=(f.objective?'هدف الدرس: '+f.objective+'\n\n':'')+(ss.length?ss.join('\n'):(f.title||''));
+  const steps=ss.length?ss:[(f.objective||f.title||'')].filter(Boolean);
+  const support='الفكرة الأساسية: '+(f.objective||f.title||'')+'\n\nخطوة بخطوة:\n'+
+    (steps.length?steps.map((s,i)=>(i+1)+'. '+s).join('\n'):'1. اقرأ الدرس جيداً.')+
+    '\n\nتذكّر: '+(f.objective||steps[0]||f.title||'');
+  const advanced=normal+'\n\nتحدٍّ للتعمّق:\n- اشرح «'+(f.title||'')+'» بأسلوبك لزميل لم يفهمه.\n- أعطِ مثالاً من الحياة اليومية يرتبط بالدرس.\n- ماذا يتغيّر لو غيّرنا أحد عناصر الدرس؟ علّل جوابك.';
+  return {support,normal,advanced};
+}
+async function generate(f){
+  try{
+    const r=await callAI('أنشئ ثلاث نسخ لدرس «'+f.title+'» ('+f.subject+'، مستوى '+gLabel(f.grade)+'). الهدف: '+f.objective+'. المحتوى: '+f.notes+'\nأعد JSON فقط بالمفاتيح support (مبسّط بخطوات قصيرة) وnormal وadvanced (مع أسئلة تحدٍّ).');
+    if(r){const m=r.match(/\{[\s\S]*\}/);if(m){const j=JSON.parse(m[0]);if(j.support&&j.normal&&j.advanced)return j}}
+  }catch(e){}
+  return genLocal(f);
+}
+
+/* ==================== روابط البث المباشر ==================== */
+function normUrl(raw){
+  const s=String(raw==null?'':raw).trim();
+  if(!s)return '';
+  const t=/^[a-z][a-z0-9+.-]*:\/\//i.test(s)?s:'https://'+s;
+  let u;try{u=new URL(t)}catch(e){return ''}
+  if(u.protocol!=='http:'&&u.protocol!=='https:')return '';
+  if(!u.hostname||u.hostname.indexOf('.')<0)return '';
+  return u.href;
+}
+function liveEmbed(raw){
+  const s=String(raw==null?'':raw).trim();
+  if(!s)return {kind:'empty'};
+  const href=normUrl(s);
+  if(!href)return {kind:'invalid',url:s};
+  let u;try{u=new URL(href)}catch(e){return {kind:'invalid',url:s}}
+  const host=u.hostname.toLowerCase().replace(/^(www|m)\./,'');
+  const isYT=(host==='youtube.com'||host==='youtu.be'||host==='youtube-nocookie.com');
+  if(!isYT)return {kind:'external',url:href};
+  let id='';
+  const seg=u.pathname.split('/').filter(Boolean);
+  if(host==='youtu.be')id=seg[0]||'';
+  else if(seg[0]==='watch')id=u.searchParams.get('v')||'';
+  else if(seg[0]==='embed'||seg[0]==='live'||seg[0]==='shorts'||seg[0]==='v')id=seg[1]||'';
+  id=String(id).replace(/[^A-Za-z0-9_-]/g,'');
+  if(!/^[A-Za-z0-9_-]{11}$/.test(id))return {kind:'invalid',url:href};
+  return {kind:'youtube',id,src:'https://www.youtube.com/embed/'+id,url:href};
+}
+function liveHTML(live){
+  if(live.kind==='youtube'){
+    return '<p class="muted small">البث المباشر لهذا الدرس.</p>'+
+     '<div class="live-wrap"><iframe src="'+esc(live.src)+'" title="بث مباشر" allow="encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>'+
+     '<p class="small live-note"><a href="'+esc(live.src)+'" target="_blank" rel="noopener noreferrer">فتح البث في نافذة جديدة</a></p>';
+  }
+  if(live.kind==='external'){
+    return '<div class="note">هذا الرابط ليس من يوتيوب، لذلك لا يُعرض داخل التطبيق. اضغط الزر لفتحه في نافذة جديدة.</div>'+
+     '<a class="btn" href="'+esc(live.url)+'" target="_blank" rel="noopener noreferrer">فتح البث المباشر</a>';
+  }
+  if(live.kind==='invalid'){
+    return '<div class="note"><b>رابط البث غير صالح.</b><br>لا يمكن عرض بث مباشر من هذا الرابط. اطلب من أستاذك تصحيحه من «تعديل» الدرس.</div>'+
+     (live.url?'<p class="small muted live-note" dir="ltr">'+esc(live.url)+'</p>':'');
+  }
+  return '<div class="note">لا يوجد بث مباشر مرتبط بهذا الدرس.</div>';
+}
+/* ==================== إعدادات الدخول ==================== */
+const PI_SDK_VERSION='2.0';
+const AUTH_TIMEOUT_MS=90000;     /* انتظار نافذة الإذن في Pi */
+const VERIFY_TIMEOUT_MS=25000;   /* انتظار خادم التحقق /api/pi-auth */
+/* مفتاح تجربة محلي في الواجهة. الأفضل تركه false واستخدام ENABLE_DEV_LOGIN
+   على الخادم. لا تفعّله في أي نشر حقيقي. */
+const BUILD_DEV_LOGIN=false;
+const CFG={sandbox:false,devLogin:BUILD_DEV_LOGIN};
+const MSG={
+  noBrowser:'لم نجد Pi SDK في هذه الصفحة. افتح التطبيق داخل متصفح Pi (Pi Browser) ثم أعد المحاولة.',
+  noConsent:'لم يكتمل الإذن من Pi: إما أنك أغلقت نافذة الإذن، أو أن التطبيق غير مسجّل في بوابة مطوّري Pi. سجّل التطبيق هناك وتأكّد أن رابط النشر هو نفس الرابط المسجّل.',
+  noServer:'خادم التحقق (/api/pi-auth) غير موجود على هذا الرابط. يحدث هذا عند فتح الملف مباشرة أو عند استضافة بلا دوال. انشر المجلد على Vercel ثم افتح رابط النشر.',
+  serverConfig:'الخادم لم يُضبط بعد: المتغيّر PI_API_KEY غير موجود. أضفه في إعدادات Vercel ثم أعد النشر.',
+  serverPiDown:'وصل الطلب إلى الخادم لكن الخادم لم يستطع الوصول إلى Pi. أعد المحاولة بعد قليل.',
+  invalidToken:'رمز الدخول غير صالح أو منتهي. أعد المحاولة.',
+  timeout:'انتهت المهلة قبل اكتمال الدخول. أعد المحاولة.',
+  unknown:'تعذّر تسجيل الدخول. أعد المحاولة من داخل متصفح Pi.'
+};
+let piReady=false;
+function isAuthed(){return !!(session&&(session.pi===true||(session.dev===true&&CFG.devLogin===true)))}
+function say(text,detail){
+  $('piStatus').textContent=text||'';
+  const d=$('piDetail');
+  if(detail){d.hidden=false;d.textContent='تفاصيل تقنية: '+detail}
+  else{d.hidden=true;d.textContent=''}
+}
+function withTimeout(promise,ms){
+  return new Promise((resolve,reject)=>{
+    const t=setTimeout(()=>reject(new Error('timeout')),ms);
+    Promise.resolve(promise).then(v=>{clearTimeout(t);resolve(v)},e=>{clearTimeout(t);reject(e)});
+  });
+}
+function onIncompletePaymentFound(payment){
+  /* لا مدفوعات في هذا الإصدار. Pi يطلب هذا الوسيط دائماً. */
+  console.warn('incomplete Pi payment',payment&&payment.identifier);
+}
+async function piLogin(){
+  if(!$('adult').checked){say('أكّد أولاً أن عمرك 18 سنة أو أكثر وأن حساب Pi ملكك.');return}
+  if(!window.Pi||typeof window.Pi.init!=='function'){say(MSG.noBrowser,'window.Pi is undefined');return}
+  const btn=$('login');
+  btn.disabled=true;say('جارٍ الاتصال بـ Pi…');
+  let auth=null;
+  try{
+    if(!piReady){await withTimeout(Pi.init({version:PI_SDK_VERSION,sandbox:CFG.sandbox}),20000);piReady=true}
+    auth=await withTimeout(Pi.authenticate(['username'],onIncompletePaymentFound),AUTH_TIMEOUT_MS);
+  }catch(e){
+    btn.disabled=false;
+    const m=String((e&&e.message)||e);
+    say(m==='timeout'?MSG.timeout:MSG.noConsent,m);
+    return;
+  }
+  if(!auth||!auth.accessToken){btn.disabled=false;say(MSG.noConsent,'no accessToken in Pi.authenticate result');return}
+  say('جارٍ التحقق من الحساب على الخادم…');
+  let res=null,body=null;
+  try{
+    res=await withTimeout(fetch('/api/pi-auth',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({accessToken:auth.accessToken})
+    }),VERIFY_TIMEOUT_MS);
+  }catch(e){
+    btn.disabled=false;
+    const m=String((e&&e.message)||e);
+    say(m==='timeout'?MSG.timeout:MSG.noServer,m);
+    return;
+  }
+  try{body=await res.json()}catch(e){body=null}
+  btn.disabled=false;
+  if(res.ok&&body&&body.uid){
+    session={id:'pi_'+body.uid,uid:String(body.uid),username:body.username||null,name:body.username||'مستخدم Pi',pi:true};
+    L.set('al_session',session);
+    if(profile&&!profile.name)profile.name=session.name;
+    say('');S.view=null;render();
+    return;
+  }
+  const code=(body&&body.code)||'';
+  const tech='HTTP '+res.status+(code?' '+code:'')+(body&&body.message?' | '+body.message:'');
+  if(res.status===404||res.status===405||code==='NOT_FOUND'){say(MSG.noServer,tech);return}
+  if(code==='CONFIG'){say(MSG.serverConfig,tech);return}
+  if(code==='INVALID_TOKEN'){say(MSG.invalidToken,tech);return}
+  if(code==='PI_UNREACHABLE'||code==='PI_ERROR'){say(MSG.serverPiDown,tech);return}
+  if(!body){say(MSG.noServer,'HTTP '+res.status+' without JSON body');return}
+  say(MSG.unknown,tech);
+}
+function devLogin(){
+  if(!CFG.devLogin){say('الدخول التجريبي غير مفعّل على هذا الخادم.');return}
+  session={id:'dev',name:'حساب تجريبي',dev:true};
+  L.set('al_session',session);say('');S.view=null;render();
+}
+async function loadConfig(){
+  try{
+    const r=await fetch('/api/config',{cache:'no-store'});
+    if(r.ok){
+      const j=await r.json();
+      CFG.sandbox=j.sandbox===true;
+      if(j.devLogin===true)CFG.devLogin=true;
+    }
+  }catch(e){/* لا خادم: يبقى كل شيء مغلقاً */}
+  $('devNoteGate').hidden=!CFG.devLogin;
+  $('devLogin').hidden=!CFG.devLogin;
+  if(!CFG.devLogin&&session&&session.dev===true){session=null;L.del('al_session')}
+  render();
+}
+
+/* ==================== التنقّل والعرض ==================== */
+const lessonById=id=>lessons.find(l=>l.id===id);
+function navItems(){
+  return (profile&&profile.role==='teacher')
+    ?[['mine','🏠','دروسي'],['new','➕','درس جديد'],['news','📰','الأخبار'],['results','📊','النتائج'],['settings','⚙️','حسابي']]
+    :[['lessons','📚','الدروس'],['progress','📈','تقدّمي'],['news','📰','الأخبار'],['assistant','🤖','المساعد'],['settings','⚙️','حسابي']];
+}
+function render(){
+  const authed=isAuthed();
+  document.body.classList.toggle('locked',!authed);
+  $('hello').textContent=authed?('مرحباً '+((profile&&profile.name)||session.name||'')+' 👋'):'مرحباً بك 👋';
+  $('sub').textContent=(authed&&profile)?((profile.role==='teacher'?'أستاذ / أستاذة':'تلميذ / تلميذة')+' · '+gLabel(profile.grade)):'فضاء الأساتذة والتلاميذ';
+  const app=$('app'),nav=$('nav');
+  if(!authed){app.innerHTML='';nav.innerHTML='';return}
+  if(!profile){nav.innerHTML='';app.innerHTML=vProfile();return}
+  if(!S.view)S.view=profile.role==='teacher'?'mine':'lessons';
+  const active=S.view==='lesson'?(profile.role==='teacher'?'mine':'lessons'):S.view;
+  nav.innerHTML=navItems().map(i=>'<button data-go="'+i[0]+'" class="'+(active===i[0]?'on':'')+'"><span>'+i[1]+'</span>'+i[2]+'</button>').join('');
+  app.innerHTML=(VIEWS[S.view]||vLessons)();
+  const c=q1('#chat');if(c)c.scrollTop=c.scrollHeight;
+}
+
+function vProfile(){
+  const p=profile||{role:'pupil',grade:defaultGrade,name:(session&&session.name)||''};
+  return '<h2>أكمل ملفّك</h2><div class="card">'+
+   '<p class="muted">اختر دورك ومستواك. يمكنك تغييرهما لاحقاً من «حسابي».</p>'+
+   '<label><span>الاسم</span><input id="pf-name" value="'+esc(p.name||'')+'" placeholder="اسمك"></label>'+
+   '<label><span>أنا</span><select id="pf-role"><option value="pupil"'+(p.role!=='teacher'?' selected':'')+'>تلميذ / تلميذة</option><option value="teacher"'+(p.role==='teacher'?' selected':'')+'>أستاذ / أستاذة</option></select></label>'+
+   '<label><span>المستوى الدراسي</span><select id="pf-grade">'+gradeOptions(p.grade||defaultGrade)+'</select></label>'+
+   '<button class="btn" data-act="saveprofile">متابعة</button>'+
+   '<p class="muted small" style="margin-top:10px">البيانات تُحفظ في هذا الجهاز فقط. لنقلها إلى جهاز آخر استعمل «تصدير» في «حسابي».</p></div>';
+}
+function lastAttempt(l){
+  if(!profile)return null;
+  return attempts.filter(a=>a.pupilId===session.id&&a.lessonId===l.id).sort((a,b)=>b.date-a.date)[0]||null;
+}
+function suggestVer(l){
+  const mine=lastAttempt(l);
+  if(!mine)return 'normal';
+  const p=pct(mine.score,mine.total);
+  return p<50?'support':p>=80?'advanced':'normal';
+}
+function vLessons(){
+  const list=lessons.filter(l=>l.published&&l.grade===profile.grade);
+  let h='<h2>دروس '+esc(gLabel(profile.grade))+'</h2>';
+  if(!list.length)return h+'<div class="card muted">لا توجد دروس منشورة لمستواك بعد. اطلب من أستاذك نشر درس لهذا المستوى.</div>';
+  h+=list.map(l=>{
+    const a=lastAttempt(l);
+    return '<div class="card"><h3>'+esc(l.title)+'</h3><span class="chip">'+esc(l.subject)+'</span><span class="chip gray">'+esc(gLabel(l.grade))+'</span>'+
+     '<p class="muted small">الأستاذ: '+esc(l.authorName||'')+(a?' · آخر نتيجة: '+a.score+'/'+a.total+' ('+pct(a.score,a.total)+'%)':'')+'</p>'+
+     '<button class="btn" data-open="'+esc(l.id)+'">ابدأ الدرس</button></div>';
+  }).join('');
+  return h;
+}
+function vLesson(){
+  const l=lessonById(S.id);if(!l)return '<div class="card muted">الدرس غير موجود.</div>';
+  const isP=profile.role==='pupil',r=S.result;
+  const live=liveEmbed(l.live),hasLive=live.kind!=='empty';
+  const tab=(S.tab==='live'&&hasLive)?'live':'v';
+  let h='<div class="card"><div class="row" style="margin-bottom:6px"><button class="btn soft" data-go="'+(isP?'lessons':'mine')+'">→ رجوع</button></div>'+
+   '<h2 style="margin:4px 2px 6px">'+esc(l.title)+'</h2><span class="chip">'+esc(l.subject)+'</span><span class="chip gray">'+esc(gLabel(l.grade))+'</span>'+
+   (isP?'<p class="muted small" style="margin-top:8px">النسخة المقترحة لك من آخر محاولة: '+VERS[suggestVer(l)]+'</p>':'')+
+   '<div class="tabs">'+Object.keys(VERS).map(k=>'<button data-ver="'+k+'" class="'+(tab==='v'&&S.ver===k?'on':'')+'">'+VERS[k]+'</button>').join('')+
+   (hasLive?'<button data-tab="live" class="'+(tab==='live'?'on':'')+'">بث مباشر</button>':'')+'</div>'+
+   (tab==='live'?liveHTML(live):'<div class="content">'+para(l.versions[S.ver]||l.versions.normal||'')+'</div>')+'</div>';
+  if(l.quiz&&l.quiz.length){
+    h+='<div class="card"><h3>اختبر فهمك</h3>'+l.quiz.map((q,i)=>'<div class="q"><b>'+(i+1)+'. '+esc(q.q)+'</b>'+q.o.map((o,j)=>{
+      const cls=r?(j===q.a?' right':(r.ans[i]===j?' wrong':'')):'';
+      return '<label class="opt'+cls+'"><input type="radio" name="q'+i+'" value="'+j+'"'+(r&&r.ans[i]===j?' checked':'')+(r||!isP?' disabled':'')+'>'+esc(o)+'</label>';
+    }).join('')+'</div>').join('');
+    if(isP&&!r)h+='<button class="btn" data-act="submit">أرسل الإجابات</button>';
+    if(r){
+      const p=pct(r.score,r.total);
+      h+='<div class="note"><b>نتيجتك: '+r.score+' / '+r.total+' ('+p+'%)</b><br>'+(p<50?'لا بأس، جرّب النسخة المبسّطة ثم أعد المحاولة، أو اسأل المساعد الذكي.':p>=80?'ممتاز! جرّب النسخة المعمّقة للتحدّي.':'جيّد، راجع الأسئلة الخاطئة وأعد المحاولة.')+'</div><button class="btn soft" data-act="retry">إعادة المحاولة</button>';
+    }
+    h+='</div>';
+  }
+  return h;
+}
+function vProgress(){
+  const mine=attempts.filter(a=>a.pupilId===session.id).sort((a,b)=>b.date-a.date);
+  if(!mine.length)return '<h2>تقدّمي</h2><div class="card muted">لم تُنجز أي اختبار بعد. ابدأ بدرس من قائمة الدروس.</div>';
+  const avg=Math.round(mine.reduce((s,a)=>s+pct(a.score,a.total),0)/mine.length);
+  const subs={};mine.forEach(a=>{(subs[a.subject]=subs[a.subject]||[]).push(pct(a.score,a.total))});
+  let h='<h2>تقدّمي</h2><div class="card"><h3>المعدّل العام: '+avg+'%</h3>';
+  h+=Object.keys(subs).map(s=>{const v=Math.round(subs[s].reduce((a,b)=>a+b,0)/subs[s].length);
+    return '<div style="margin:10px 0"><div class="row" style="justify-content:space-between"><span>'+esc(s)+'</span><span>'+v+'%</span></div><div class="bar-out"><div class="bar-in" style="width:'+v+'%"></div></div></div>'}).join('');
+  h+='</div><div class="card"><h3>آخر المحاولات</h3><div class="scrollx"><table><tr><th>الدرس</th><th>النسخة</th><th>النتيجة</th><th>التاريخ</th></tr>'+
+    mine.slice(0,10).map(a=>'<tr><td>'+esc(a.lessonTitle)+'</td><td>'+esc(VERS[a.ver]||'')+'</td><td>'+a.score+'/'+a.total+'</td><td>'+esc(fmtDate(a.date))+'</td></tr>').join('')+'</table></div></div>';
+  return h;
+}
+function vAssistant(){
+  const opts=lessons.filter(l=>l.published&&l.grade===profile.grade);
+  return '<h2>المساعد الذكي</h2><div class="card">'+
+   '<label><span>الدرس المرتبط بسؤالك (اختياري)</span><select id="as-ctx"><option value="">بدون</option>'+opts.map(l=>'<option value="'+esc(l.id)+'"'+(S.ctx===l.id?' selected':'')+'>'+esc(l.title)+'</option>').join('')+'</select></label>'+
+   '<div class="chat" id="chat">'+(S.chat.length?S.chat.map(m=>'<div class="msg '+m.r+'">'+esc(m.t)+'</div>').join(''):'<div class="muted">اسأل عن أي شيء في دروسك. سأرشدك للوصول إلى الحل بنفسك.</div>')+(S.busy?'<div class="msg a">…</div>':'')+'</div>'+
+   '<div class="row" style="margin-top:10px"><input id="as-in" placeholder="اكتب سؤالك" style="flex:1;margin:0"><button class="btn" data-act="send"'+(S.busy?' disabled':'')+'>إرسال</button></div>'+
+   '<p class="muted small">قد يخطئ المساعد؛ الأستاذ هو المرجع.</p></div>';
+}
+function qHTML(item){
+  item=item||{q:'',o:[],a:0};
+  const o=[0,1,2].map(i=>(item.o&&item.o[i])||'');
+  return '<div class="qi"><input class="qq" placeholder="نص السؤال" value="'+esc(item.q||'')+'">'+
+   o.map((v,i)=>'<input class="qo" placeholder="الخيار '+(i+1)+'" value="'+esc(v)+'">').join('')+
+   '<div class="row"><label style="margin:0">الجواب الصحيح<select class="qa">'+[0,1,2].map(i=>'<option value="'+i+'"'+(i===(item.a||0)?' selected':'')+'>الخيار '+(i+1)+'</option>').join('')+'</select></label><button class="btn del" data-act="rmq" type="button">حذف السؤال</button></div></div>';
+}
+function vNew(){
+  const ed=S.editing?lessonById(S.editing):null;
+  const v=(ed&&ed.versions)?ed.versions:{support:'',normal:'',advanced:''};
+  return '<h2>'+(ed?'تعديل الدرس':'درس مكيّف جديد')+'</h2><div class="card">'+
+   '<label><span>عنوان الدرس</span><input id="n-title" value="'+esc(ed?ed.title:'')+'"></label>'+
+   '<label><span>المادة</span><select id="n-sub">'+SUBJECTS.map(s=>'<option'+(ed&&ed.subject===s?' selected':'')+'>'+s+'</option>').join('')+'</select></label>'+
+   '<label><span>المستوى</span><select id="n-grade">'+gradeOptions(ed?ed.grade:(profile.grade||defaultGrade))+'</select></label>'+
+   '<label><span>الهدف التعليمي</span><input id="n-obj" value="'+esc(ed?ed.objective:'')+'"></label>'+
+   '<label><span>رابط البث المباشر (اختياري)</span><input id="n-live" dir="ltr" placeholder="https://www.youtube.com/live/..." value="'+esc(ed?(ed.live||''):'')+'"><span class="muted small">روابط يوتيوب تُعرض داخل الدرس في تبويب «بث مباشر»، وروابط فيسبوك وغيرها تُفتح في نافذة جديدة.</span></label>'+
+   '<label><span>محتوى الدرس أو ملاحظاتك</span><textarea id="n-notes" placeholder="اكتب الدرس بجمل واضحة، وسيُنتج التطبيق ثلاث نسخ منه">'+esc(ed?(ed.notes||''):'')+'</textarea></label>'+
+   '<button class="btn" data-act="gen" id="gen-btn">توليد النسخ المكيّفة</button></div>'+
+   '<div class="card"><h3>النسخ (راجعها وعدّلها قبل النشر)</h3>'+Object.keys(VERS).map(k=>'<label><span>'+VERS[k]+'</span><textarea id="v-'+k+'">'+esc(v[k]||'')+'</textarea></label>').join('')+'</div>'+
+   '<div class="card"><h3>أسئلة الاختبار</h3><div id="qs">'+((ed&&ed.quiz&&ed.quiz.length)?ed.quiz.map(qHTML).join(''):qHTML())+'</div><button class="btn soft" data-act="addq" type="button">+ إضافة سؤال</button></div>'+
+   '<div class="card"><label style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><input type="checkbox" id="n-pub" style="width:auto;margin:0"'+(ed&&ed.published?' checked':'')+'>نشر الدرس للتلاميذ فوراً</label>'+
+   '<div class="row"><button class="btn" data-act="save">'+(ed?'حفظ التعديلات':'حفظ الدرس')+'</button>'+(ed?'<button class="btn soft" data-act="cancel-edit">إلغاء</button>':'')+'</div></div>';
+}
+function vMine(){
+  const mine=lessons.filter(l=>l.author===session.id);
+  if(!mine.length)return '<h2>دروسي</h2><div class="card muted">لم تُنشئ دروساً بعد. اضغط «درس جديد».</div>';
+  return '<h2>دروسي</h2>'+mine.map(l=>'<div class="card"><h3>'+esc(l.title)+'</h3><span class="chip">'+esc(l.subject)+'</span><span class="chip gray">'+esc(gLabel(l.grade))+'</span>'+
+   '<p class="muted small">'+(l.published?'منشور':'مسودة')+' · '+((l.quiz&&l.quiz.length)||0)+' أسئلة</p>'+
+   '<div class="row"><button class="btn soft" data-open="'+esc(l.id)+'">معاينة</button><button class="btn soft" data-act="edit" data-id="'+esc(l.id)+'">تعديل</button><button class="btn soft" data-act="toggle" data-id="'+esc(l.id)+'">'+(l.published?'إلغاء النشر':'نشر')+'</button><button class="btn del" data-act="del" data-id="'+esc(l.id)+'">حذف</button></div></div>').join('');
+}
+function vResults(){
+  const mine=lessons.filter(l=>l.author===session.id);
+  if(!mine.length)return '<h2>النتائج</h2><div class="card muted">أنشئ درساً أولاً لتظهر نتائج تلاميذك.</div>';
+  return '<h2>نتائج التلاميذ</h2><p class="muted small">تُحتسب النتائج المسجّلة على هذا الجهاز. لجمع نتائج قسم كامل يلزم خادم مشترك.</p>'+mine.map(l=>{
+    const at=attempts.filter(a=>a.lessonId===l.id);
+    const avg=at.length?Math.round(at.reduce((s,a)=>s+pct(a.score,a.total),0)/at.length):0;
+    return '<div class="card"><h3>'+esc(l.title)+'</h3><p class="muted small">'+at.length+' محاولة'+(at.length?' · المعدّل '+avg+'%':'')+'</p>'+
+     (at.length?'<div class="scrollx"><table><tr><th>التلميذ</th><th>النسخة</th><th>النتيجة</th><th></th></tr>'+at.slice().sort((a,b)=>b.date-a.date).slice(0,15).map(a=>{const p=pct(a.score,a.total);return '<tr><td>'+esc(a.pupilName)+'</td><td>'+esc(VERS[a.ver]||'')+'</td><td>'+a.score+'/'+a.total+' ('+p+'%)</td><td>'+(p<50?'<span class="low">يحتاج دعماً</span>':'')+'</td></tr>'}).join('')+'</table></div>':'')+'</div>';
+  }).join('');
+}
+function vNews(){
+  const isT=profile.role==='teacher';
+  const list=news.slice().sort((a,b)=>b.date-a.date);
+  let h='<h2>الأخبار</h2>';
+  if(isT){
+    h+='<div class="card"><h3>نشر خبر</h3>'+
+     '<label><span>العنوان</span><input id="nw-title" placeholder="مثال: تأجيل الحصة إلى يوم الخميس"></label>'+
+     '<label><span>النص</span><textarea id="nw-body" style="min-height:80px" placeholder="اكتب الخبر في سطرين أو ثلاثة"></textarea></label>'+
+     '<label><span>رابط (اختياري)</span><input id="nw-link" dir="ltr" placeholder="https://..."></label>'+
+     '<button class="btn" data-act="pubnews">نشر الخبر</button></div>';
+  }
+  h+=list.length?list.map(n=>{
+    const href=normUrl(n.link);
+    return '<div class="card news"><h3>'+esc(n.title)+'</h3>'+
+     '<div class="meta">'+esc(fmtDate(n.date))+(n.authorName?' · '+esc(n.authorName):'')+'</div>'+
+     (n.body?'<div class="body">'+esc(n.body)+'</div>':'')+
+     (href?'<p class="small" style="margin:0 0 8px"><a href="'+esc(href)+'" target="_blank" rel="noopener noreferrer" style="overflow-wrap:anywhere" dir="ltr">'+esc(href)+'</a></p>':'')+
+     (isT&&n.author===session.id?'<button class="btn del" data-act="delnews" data-id="'+esc(n.id)+'">حذف</button>':'')+'</div>';
+  }).join(''):'<div class="card muted">لا توجد أخبار منشورة بعد.'+(isT?' اكتب أول خبر من النموذج أعلاه.':' انتظر أخبار أستاذك.')+'</div>';
+  return h;
+}
+function vSettings(){
+  const dev=session&&session.dev===true;
+  return '<h2>حسابي</h2><div class="card">'+
+   (dev?'<div class="dev">وضع تجريبي محلي: لا يوجد تحقّق من حساب Pi في هذه الجلسة.</div>':'<p class="muted small">الحساب: '+esc(session.name||'')+(session.username?' ('+esc(session.username)+')':'')+'</p>')+
+   '<label><span>الاسم</span><input id="st-name" value="'+esc(profile.name||'')+'"></label>'+
+   '<label><span>أنا</span><select id="st-role"><option value="pupil"'+(profile.role!=='teacher'?' selected':'')+'>تلميذ / تلميذة</option><option value="teacher"'+(profile.role==='teacher'?' selected':'')+'>أستاذ / أستاذة</option></select></label>'+
+   '<label><span>المستوى الدراسي</span><select id="st-grade">'+gradeOptions(profile.grade)+'</select></label>'+
+   '<button class="btn" data-act="saveprofile">حفظ</button></div>'+
+   '<div class="card"><h3>المساعد الذكي</h3><label><span>عنوان خادم الذكاء الاصطناعي (اختياري)</span><input id="st-ep" dir="ltr" placeholder="https://your-server.com/api/ai" value="'+esc(cfg.endpoint)+'"></label>'+
+   '<p class="muted small">يرسل التطبيق {system, prompt} ويتوقع {reply}. لا تضع مفاتيح API داخل هذا الملف؛ ضعها في خادمك. بدون عنوان تعمل ردود تجريبية محلية.</p><button class="btn" data-act="savecfg">حفظ</button></div>'+
+   '<div class="card"><h3>تصدير واستيراد</h3><p class="muted small">صدّر دروسك وأخبارك ونتائجك إلى ملف، ثم استوردها على جهاز آخر. هذا أفضل حل مؤقت قبل وجود خادم مشترك.</p>'+
+   '<div class="row"><button class="btn" data-act="exportData">تصدير ملف</button><button class="btn soft" data-act="importData">استيراد من ملف</button></div>'+
+   '<label style="margin-top:12px"><span>ملف JSON</span><input type="file" id="imp-file" accept=".json,application/json"></label></div>'+
+   '<button class="btn del" data-act="logout">خروج</button>';
+}
+const VIEWS={profile:vProfile,lessons:vLessons,lesson:vLesson,progress:vProgress,assistant:vAssistant,new:vNew,mine:vMine,news:vNews,results:vResults,settings:vSettings};
+
+/* ==================== الأحداث ==================== */
+const A={
+  nav(v){S.view=v;S.result=null;S.tab='v';if(v==='new')S.editing=null;render();scrollTo(0,0)},
+  open(id){const l=lessonById(id);S.id=id;S.result=null;S.tab='v';S.ver=(profile.role==='pupil'&&l)?suggestVer(l):'normal';S.view='lesson';render();scrollTo(0,0)},
+  edit(d){S.editing=d.id;S.view='new';S.result=null;render();scrollTo(0,0)},
+  'cancel-edit'(){S.editing=null;S.view='mine';render()},
+  retry(){S.result=null;render()},
+  saveprofile(){
+    const name=($('pf-name')||$('st-name')).value.trim();
+    const role=($('pf-role')||$('st-role')).value;
+    const grade=($('pf-grade')||$('st-grade')).value;
+    if(!name){alert('اكتب اسمك أولاً.');return}
+    const prevRole=profile&&profile.role;
+    profile={role:role==='teacher'?'teacher':'pupil',grade,name};
+    L.set('al_profile',profile);
+    if(!S.view||prevRole!==profile.role)S.view=profile.role==='teacher'?'mine':'lessons';
+    S.result=null;S.tab='v';
+    render();scrollTo(0,0);
+  },
+  logout(){
+    session=null;profile=null;L.del('al_session');L.del('al_profile');
+    S={view:null,id:null,ver:'normal',tab:'v',result:null,chat:[],ctx:'',busy:false,editing:null};
+    $('adult').checked=false;say('');render();
+  },
+  submit(){
+    const l=lessonById(S.id);
+    if(!l||!l.quiz||!l.quiz.length)return;
+    const ans=l.quiz.map((q,i)=>{const c=q1('input[name=q'+i+']:checked');return c?+c.value:-1});
+    if(ans.includes(-1)){alert('أجب عن كل الأسئلة أولاً.');return}
+    const score=ans.filter((a,i)=>a===l.quiz[i].a).length;
+    attempts.push({id:uid(),pupilId:session.id,pupilName:profile.name,lessonId:l.id,lessonTitle:l.title,subject:l.subject,score,total:l.quiz.length,ver:S.ver,date:Date.now()});
+    persist();S.result={score,total:l.quiz.length,ans};render();scrollTo(0,0);
+  },
+  async send(){
+    const inp=$('as-in');if(!inp)return;
+    const t=inp.value.trim();if(!t||S.busy)return;
+    const sel=$('as-ctx');S.ctx=sel?sel.value:'';
+    const ctx=lessonById(S.ctx);
+    S.chat.push({r:'u',t});S.busy=true;render();
+    let rep=null;
+    try{rep=await callAI((ctx?'سياق الدرس: '+ctx.title+' — '+ctx.versions.normal+'\n':'')+'سؤال التلميذ ('+gLabel(profile.grade)+'): '+t)}catch(e){rep=null}
+    S.chat.push({r:'a',t:rep||localReply(t,ctx)});S.busy=false;render();
+    const i2=$('as-in');if(i2)i2.focus();
+  },
+  toggle(d){const l=lessonById(d.id);if(!l)return;l.published=!l.published;persist();render()},
+  del(d){if(confirm('حذف هذا الدرس نهائياً؟')){lessons=lessons.filter(l=>l.id!==d.id);persist();render()}},
+  addq(){const qs=$('qs');if(qs)qs.insertAdjacentHTML('beforeend',qHTML())},
+  rmq(d,b){const el=b.closest('.qi');if(el)el.remove()},
+  async gen(d,b){
+    const f={title:$('n-title').value.trim(),subject:$('n-sub').value,grade:$('n-grade').value,objective:$('n-obj').value.trim(),notes:$('n-notes').value.trim()};
+    if(!f.title||!f.notes){alert('اكتب عنوان الدرس ومحتواه أولاً.');return}
+    b.disabled=true;b.textContent='جاري التوليد…';
+    const v=await generate(f);
+    ['support','normal','advanced'].forEach(k=>{const el=$('v-'+k);if(el)el.value=v[k]});
+    b.disabled=false;b.textContent='إعادة التوليد';
+  },
+  save(){
+    const title=$('n-title').value.trim();
+    const objective=$('n-obj').value.trim();
+    const notes=$('n-notes').value.trim();
+    const grade=$('n-grade').value;
+    const subject=$('n-sub').value;
+    const published=$('n-pub').checked;
+    if(!title){alert('اكتب عنوان الدرس.');return}
+    const liveRaw=$('n-live').value.trim();
+    if(liveRaw&&!normUrl(liveRaw)){alert('رابط البث المباشر غير صالح. اكتب رابطاً يبدأ بـ http:// أو https://');return}
+    const live=liveRaw?normUrl(liveRaw):'';
+    let v={support:$('v-support').value.trim(),normal:$('v-normal').value.trim(),advanced:$('v-advanced').value.trim()};
+    if(!v.normal&&!notes){alert('ولّد النسخ أو اكتب محتوى الدرس.');return}
+    if(!v.support||!v.normal||!v.advanced){
+      const g=genLocal({title,objective,notes:notes||v.normal});
+      v={support:v.support||g.support,normal:v.normal||g.normal,advanced:v.advanced||g.advanced};
+    }
+    let bad=null;const quiz=[];
+    qa('.qi').forEach(el=>{
+      const qt=q1('.qq',el).value.trim();
+      const raw=qa('.qo',el).map(i=>i.value.trim());
+      const ai=+q1('.qa',el).value;
+      if(!qt&&raw.every(x=>!x))return;
+      if(!qt){bad=bad||'سؤال بلا نص';return}
+      if(!raw[ai]){bad=bad||('السؤال «'+qt+'»: الجواب الصحيح يشير إلى خيار فارغ');return}
+      const opts=raw.filter(Boolean);
+      if(opts.length<2){bad=bad||('السؤال «'+qt+'»: يحتاج خيارين مكتوبين على الأقل');return}
+      quiz.push({q:qt,o:opts,a:raw.slice(0,ai).filter(Boolean).length});
+    });
+    if(bad){alert('راجع الأسئلة: '+bad);return}
+    if(S.editing){
+      const l=lessonById(S.editing);
+      if(l){l.title=title;l.subject=subject;l.grade=grade;l.objective=objective;l.notes=notes;l.live=live;l.versions=v;l.quiz=quiz;l.published=published;l.updated=Date.now()}
+      S.editing=null;
+    }else{
+      lessons.push({id:uid(),title,subject,grade,objective,notes,live,author:session.id,authorName:profile.name,versions:v,quiz,published,created:Date.now()});
+    }
+    persist();S.view='mine';render();scrollTo(0,0);
+  },
+  savecfg(){
+    const raw=$('st-ep').value.trim();
+    if(raw&&!normUrl(raw)){alert('عنوان الخادم غير صالح. اكتب رابطاً يبدأ بـ http:// أو https:// أو اتركه فارغاً.');return}
+    cfg={endpoint:raw};
+    L.set('al_server',cfg.endpoint);alert('تم الحفظ');
+  },
+  pubnews(){
+    const title=$('nw-title').value.trim();
+    const body=$('nw-body').value.trim();
+    const linkRaw=$('nw-link').value.trim();
+    if(!title){alert('اكتب عنوان الخبر.');return}
+    if(linkRaw&&!normUrl(linkRaw)){alert('الرابط غير صالح. اكتب رابطاً يبدأ بـ http:// أو https:// أو اتركه فارغاً.');return}
+    news.push({id:uid(),title,body,link:linkRaw?normUrl(linkRaw):'',date:Date.now(),author:session.id,authorName:profile.name});
+    persist();render();
+  },
+  delnews(d){if(confirm('حذف هذا الخبر نهائياً؟')){news=news.filter(n=>n.id!==d.id);persist();render()}},
+  exportData(){
+    const data={app:'amkssalearn',version:4,exported:new Date().toISOString(),lessons,attempts,news};
+    const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='amkssalearn-'+Date.now()+'.json';
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  },
+  importData(){
+    const inp=$('imp-file');
+    if(!inp||!inp.files||!inp.files[0]){alert('اختر ملفاً أولاً.');return}
+    const fr=new FileReader();
+    fr.onload=()=>{
+      try{
+        const d=JSON.parse(fr.result);
+        const inl=Array.isArray(d.lessons)?d.lessons:(Array.isArray(d.items)?d.items:[]);
+        let added=0;
+        inl.forEach(l=>{if(!l||!l.title)return;migrate(l);if(lessons.some(x=>x.id===l.id))return;if(profile&&profile.role==='teacher'){l.author=session.id;l.authorName=profile.name}lessons.push(l);added++});
+        if(Array.isArray(d.attempts))attempts=attempts.concat(d.attempts.filter(a=>validAttempt(a)&&!attempts.some(x=>x.id===a.id)));
+        let addedNews=0;
+        (Array.isArray(d.news)?d.news:[]).forEach(n=>{const m=migrateNews(n);if(!m||news.some(x=>x.id===m.id))return;news.push(m);addedNews++});
+        persist();alert('تم استيراد '+added+' درساً و'+addedNews+' خبراً.');render();
+      }catch(e){alert('الملف غير صالح.')}
+    };
+    fr.readAsText(inp.files[0]);
+  }
+};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act],[data-go],[data-open],[data-ver],[data-tab]');
+  if(!b)return;
+  const d=b.dataset;
+  if(d.go){A.nav(d.go);return}
+  if(d.open){A.open(d.open);return}
+  if(d.ver){S.ver=d.ver;S.tab='v';render();return}
+  if(d.tab){S.tab=d.tab;render();return}
+  if(d.act&&A[d.act])A[d.act](d,b);
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='as-in')A.send()});
+$('login').onclick=piLogin;
+$('devLogin').onclick=devLogin;
+render();
+loadConfig();
+</script>
+</body>
+</html>
