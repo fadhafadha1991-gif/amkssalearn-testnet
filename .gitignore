@@ -1,0 +1,24 @@
+# أسرار وبيئة
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# مخرجات
+node_modules/
+.vercel/
+.turbo/
+coverage/
+
+# نظام التشغيل والمحرر
+.DS_Store
+Thumbs.db
+*.log
+.idea/
+.vscode/
+
+# نتائج اختبار المتصفح (لقطات الشاشة)
+tests/artifacts/
+.local-store.json

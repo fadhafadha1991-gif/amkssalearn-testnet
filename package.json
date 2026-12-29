@@ -1,9 +1,18 @@
 {
-  "name": "amkssalearn",
-  "version": "1.0.0",
-  "description": "منصة تعليمية تفاعلية بالعربية",
-  "main": "server.js",
+  "name": "amkssacineai",
+  "version": "0.1.0",
   "private": true,
-  "scripts": { "start": "node server.js" },
-  "engines": { "node": ">=18" }
+  "type": "module",
+  "description": "amkssacineai — نموذج أولي لتطبيق قصص ومقاطع داخل Pi Browser (عربي RTL، بلا خطوة بناء)",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "node dev-server.mjs",
+    "test": "node --test tests/api.test.mjs",
+    "test:browser": "node tests/browser.test.mjs",
+    "test:all": "node --test tests/api.test.mjs && node tests/browser.test.mjs"
+  },
+  "dependencies": {},
+  "devDependencies": {}
 }
